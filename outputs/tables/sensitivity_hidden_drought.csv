@@ -1,0 +1,10 @@
+test,cells,spearman_vs_main,top30_kept
+reference period 2001-2015,287,0.72,12
+reference period 2006-2024,287,0.634,19
+"dry SPEI-6 <= -0.8, green VCI >= 0.5",287,0.972,27
+"dry SPEI-6 <= -1.3, green VCI >= 0.5",287,0.945,27
+"dry SPEI-6 <= -1.0, green VCI >= 0.4",287,0.949,27
+"dry SPEI-6 <= -1.0, green VCI >= 0.6",287,0.942,27
+SPEI-12 instead of SPEI-6,287,0.793,22
+raw VCI instead of detrended,287,0.787,23
+SPEI-6 with its trend removed,287,0.92,28

@@ -1,0 +1,8 @@
+numpy
+pandas>=2.0
+scipy
+matplotlib
+pyarrow
+pytest
+# only for notebooks/01_earth_engine_export.ipynb
+earthengine-api

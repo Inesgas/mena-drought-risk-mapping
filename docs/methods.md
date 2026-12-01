@@ -1,0 +1,234 @@
+# Methods, checks and limits
+
+This page documents how the results in the [README](../README.md) were produced and tested: data
+screening, gap filling, validation against independent data, sensitivity to analysis choices, and
+the limits of the approach.
+
+## Notes on the hidden-drought cells
+
+Thirty cells pass the significance test (binomial test against the regional rate, with the number
+of dry months reduced for autocorrelation and a 10% false-discovery rate). Nine are in Egypt: the
+Nile valley from Luxor to Fayoum, and the Delta. Eleven are in Iran: Khuzestan, the pistachio belt
+of Kerman–Rafsanjan, the irrigated Zagros valleys west of Isfahan, and the Caspian lowlands of
+Mazandaran and Golestan. The rest are Qassim and Al-Jouf in Saudi Arabia, the groundwater-fed
+farms around Mafraq and Azraq in Jordan, the Jebel Akhdar in Libya, and six cells in Sudan. One of
+those holds the Kenana sugar scheme on the White Nile. The other five, on the Darfur–Kordofan
+border and in the Blue Nile rain-fed belt, cannot be explained by irrigation; noisy NDVI at the
+edge of the vegetation mask is the likelier cause.
+
+An earlier run without MODIS cloud and snow screening flagged much more of the high Iranian
+plateau and the Alborz. That signal came from snow-affected winter images and disappeared once
+they were screened out. The vegetation index already has each cell's greening trend removed;
+removing the drying trend from SPEI as well leaves the ranking almost unchanged (Spearman ρ =
+0.92, 28 of the top 30 cells kept).
+
+Palestine is treated as one territory: two cells on the 1° grid, and one national series covering
+its whole land area (`outputs/tables/country_series_summary.csv`).
+
+## Data quality and missing data
+
+Before computing any index (`src/mena_drought/quality.py`):
+
+* NDVI comes from a re-export screened with the MODIS SummaryQA band, keeping good and marginal
+  pixels only. A cell-month is used only if at least 30% of its vegetated pixels passed.
+* Single-month spikes are removed: 16 values far from both neighbours while the neighbours agree,
+  the signature of residual cloud, dust or snow.
+* PDSI values beyond ±10 are clipped. That is 3,459 values, or 0.6%.
+* Vegetated cells have usable NDVI in 99.8% of months on average (at least 90.6% in every cell).
+  GRACE is missing 43 of 270 months. Completeness per cell and per country is in
+  `outputs/tables/data_completeness_*.csv`.
+
+The screening mattered: it removed a snow-driven false signal on the Iranian plateau, and it is
+why the results below differ slightly from earlier versions of this repository.
+
+**Missing data.** Two inputs have gaps worth treating. I did not assume a method. I hid values
+that were actually observed, in the shapes real gaps take, and scored eleven methods for NDVI and
+nine for GRACE on how well they gave them back (`scripts/gapfill_benchmark.py`,
+`src/mena_drought/gapfill.py`, `src/mena_drought/imputers.py`). The candidates range from simple
+interpolation to the standard imputers (KNN, MICE, missForest) and the methods built for satellite
+fields: DINEOF, a Whittaker smoother and singular spectrum analysis.
+
+![Gap-filling benchmark](../outputs/figures/gapfill_benchmark.png)
+
+* *NDVI* is missing in 0.24% of vegetated cell-months after screening, nearly all single or double
+  months in January and February. A boosted-tree model using the months either side, the
+  neighbouring cells, soil moisture and rainfall recovers hidden values best (RMSE 0.013, r =
+  0.99, and the right dry/not-dry call 87% of the time). DINEOF is the best of the classical
+  methods (0.017). MICE, missForest, KNN and the Whittaker smoother come close to one another
+  (0.019–0.020). Linear interpolation errs twice as much as the boosted model, and the seasonal
+  average nearly three times as much. Stacking DINEOF, Whittaker and KNN under a boosted model did
+  not beat the boosted model alone.
+* *GRACE* is missing 43 of 270 months, and a missing month is missing everywhere at once, so
+  methods that borrow from other cells in the same month have nothing to borrow. The best method
+  depends on the length of the gap. For one or two months, linear interpolation is hard to beat
+  (RMSE 0.8 cm, r = 0.99). For an 11-month block like the 2017–18 gap between missions it is the
+  worst (2.8 cm, r = 0.72, about 20 km³ off for a country total). There the best method reduces
+  the storage field to its 30 leading EOFs (99.9% of the variance), predicts each principal
+  component from the same month's rainfall, evapotranspiration and soil moisture with a ridge
+  regression, and fills what the climate does not explain with singular spectrum analysis (1.35
+  cm, r = 0.92, 9 km³ for a country total). The regression alone comes very close (1.37 cm); SSA
+  alone does slightly worse (1.43 cm). The ledger uses interpolation for short gaps and the
+  EOF-climate-SSA model for long ones.
+
+Every filled value is flagged. The filling error found in the benchmark is added to the ledger's
+uncertainty wherever a drought's low point or baseline falls in a filled month. Filling changes
+little: the same 30 hidden-drought cells pass the test, and most ledger figures move by less than
+3 km³. Iran 2021–23 moves by 6 km³, and Saudi Arabia 2021, already within its uncertainty, by 9.
+It does make three droughts in the mission gap measurable: Morocco 2017–18, Egypt 2018 and Iran
+2018. All three are within their now larger uncertainty, so I do not report them as losses
+(`outputs/tables/gapfill_effect_on_ledger.csv`).
+
+## Independent checks
+
+I checked the results against data that played no part in producing them. The scripts are
+`scripts/validate.py` and `scripts/sensitivity.py`, and the inputs come from
+`notebooks/02_validation_export.ipynb`.
+
+**Crop yields (FAOSTAT wheat and barley, 2001–2023).** I compared cropland conditions in
+February–April with each country's yield departure from trend. I used only figures FAOSTAT flags
+as official, dropping its estimates and imputations (15% of records), which leaves 293
+country-years in seven rain-fed countries. Detrended VCI tracks yields best (Spearman ρ = 0.52).
+It separates years with losses of 15% or more from the rest with an AUC of 0.78, against 0.76 for
+raw VCI, 0.75 for SPEI-6 and 0.65 for SPI-3. With estimated figures included the fit was clearly
+weaker (ρ = 0.38): FAO's gap-filled values do not follow the weather. In Egypt and Saudi Arabia,
+where cereals are irrigated, no index relates to yields (ρ ≈ 0), which is what the hidden-drought
+argument predicts. By country the fit ranges from strong (Morocco ρ = 0.83, Syria 0.58, Jordan and
+Algeria 0.49, Tunisia 0.45, Iran 0.43) to weak in Iraq (0.17), consistent with its river-fed
+agriculture. Libya and Lebanon have too few official yield figures to test. Even a correlation of
+0.52 means that most year-to-year yield variation comes from things a drought index does not see:
+prices, policy, pests and planted area.
+
+![Vegetation drought vs yields](../outputs/figures/validation_yields.png)
+
+**A second climate dataset (ERA5-Land).** I recomputed SPEI from ERA5-Land precipitation and
+temperature (Hargreaves reference ET). Over vegetated cells, monthly SPEI-12 agrees with the main
+version at ρ = 0.69, and the direction of the 2001–2024 trend agrees in 78% of cells. Over the
+whole region agreement is only 0.47. The reason is rainfall itself: in hyper-arid cells, CHIRPS
+and ERA5-Land disagree about rare rain events (ρ = 0.56 for 12-month rainfall). Desert SPEI values
+should be read with that in mind. The hidden-drought ranking hardly changes with ERA5-Land (ρ =
+0.85, 21 of the top 30 cells kept).
+
+**An independent irrigation map (GFSAD1000, 2010).** This check does not support the
+hidden-drought map. After quality screening, the green-through-drought share does not correlate
+with the share of cropland the map marks as irrigated (ρ = −0.02). It did weakly (ρ = 0.19) before
+screening. The map is a single year at 1 km, and it is known to miss centre-pivot fields in the
+desert and small groundwater-irrigated plots, which is where the strongest signals are. So for now
+the hidden-drought cells are supported by place names and by yields, not by this map. An
+irrigation map that tracks change through time (for example from Landsat) would be the proper
+test.
+
+**GRACE uncertainty and other solutions.** The CSR, GFZ and JPL spherical-harmonic solutions give
+the same long-term trends as the JPL mascons over 2002–2016. Iran ranges from −16 to −21 km³/yr,
+Saudi Arabia from −12 to −16, Iraq from −5.3 to −5.8 and Algeria from −4.4 to −6.2. The ± values
+in the ledger use the mascon uncertainties: errors are linked within one ~3° mascon and
+independent between mascons. All droughts in the table are more than twice their uncertainty.
+Saudi Arabia 2021 (3 ± 10 km³) and Tunisia 2021 (2 ± 2 km³) are not, so I do not report them as
+storage losses.
+
+## Sensitivity to my own choices
+
+Moving the dry and green thresholds (SPEI-6 from −0.8 to −1.3, VCI from 0.4 to 0.6) leaves the
+hidden-drought ranking nearly unchanged (ρ ≥ 0.94, 27 of the top 30 cells kept). The reference
+period matters more. Using 2001–2015 or 2006–2024 instead of 2001–2020 gives ρ = 0.63–0.72, with
+only 12–19 of the top 30 cells kept, so individual cells should not be over-read. The ledger
+events survive every event definition I tried. Their size moves within a range: Iraq 2008 12–26
+km³, Iran 2021–23 68–90 km³, Algeria 2020–24 42–52 km³ (`outputs/tables/sensitivity_*.csv`).
+
+**In brief.** The regional patterns hold up, and so do the trends and the large storage losses.
+Single-cell values, desert SPEI and the smaller ledger entries are not. This is an open,
+reproducible analysis, not a peer-reviewed dataset; cite it as such.
+
+## What is new here, and what is not
+
+The pieces are established. SPEI, VCI and GRACE drought indices all have large literatures. GRACE
+depletion in the region has been measured before: Voss et al. (2013) for the Tigris–Euphrates,
+Joodaki et al. (2014) for the Middle East, Ouatiki et al. (2022) for Morocco. Post-drought
+recovery has been tracked in California's Central Valley (Alam et al., 2021). To my knowledge, two
+things have not been done for MENA:
+
+* an event-by-event ledger of the storage each country drew down during each drought, separated
+  from the background decline, with recovery measured two years later;
+* a regional map of where vegetation stays green through drought, read together with where water
+  use exceeds rainfall. Together the two layers separate groundwater-buffered agriculture from
+  river-fed agriculture that inherits drought from upstream.
+
+## Limits
+
+* **The vegetation drought index uses 2001–2020 as its reference.** It also removes each cell's
+  linear NDVI trend, because large parts of the region greened over the period (irrigation
+  expansion, CO₂, wetter recent years in the south). Without that, early years read as drought and
+  recent years as normal. The price is that slow, real degradation is partly removed as well.
+* **VCI responds to any loss of vegetation.** In Syria after 2012, low values also reflect
+  farmland abandoned during the conflict, not only drought.
+* **GRACE mascons are about 3° across.** Country totals are meaningful; single 1° cells are not,
+  and I found no cell-level relationship between the green-through-drought share and GRACE trends.
+  Countries smaller than ten cells are left out of the ledger. Northern Iran's totals may include
+  some leakage from the shrinking Caspian Sea.
+* **"Drought" in the ledger is meteorological** (SPEI-12). The storage loss comes from less
+  recharge and from more pumping; GRACE cannot separate the two.
+* **TerraClimate reference evapotranspiration is a model product at about 4 km**, and CHIRPS is
+  less reliable over high mountains. Both matter most in the Atlas and the Zagros.
+
+## Repository contents
+
+`data/` holds the Earth Engine exports:
+
+| File | What it is |
+|---|---|
+| `mena_monthly_grid_2001_2024.parquet` | NDVI (vegetated pixels only, MOD13A3), CHIRPS rainfall, and TerraClimate reference and actual ET, water deficit, soil moisture, VPD, PDSI and maximum temperature, per cell and month |
+| `mena_cells.csv` | cell centre, country, land, vegetation and cropland fractions (MCD12Q1, 2015) |
+| `mena_grace_2002_2024.parquet` | GRACE/GRACE-FO terrestrial water storage, JPL mascons (CRI) |
+| `mena_wapor_2018_2025.parquet` | FAO WaPOR v3 actual evapotranspiration and interception, dekadal |
+| `mena_ndvi_qa_2001_2024.parquet` | NDVI screened with MODIS SummaryQA, and the share of vegetated pixels that passed |
+| `naturalearth_50m_countries_region.geojson` | Natural Earth 1:50m land and border outlines for the maps (public domain) |
+| `validation/` | ERA5-Land, GRACE CSR/GFZ/JPL and uncertainty, GFSAD1000, FAOSTAT (with flags), national series |
+
+They were exported with `notebooks/01_earth_engine_export.ipynb` and
+`notebooks/02_validation_export.ipynb`.
+
+```
+src/mena_drought/
+    quality.py         MODIS QA screening, spike removal, completeness
+    gapfill.py         gap filling, and the benchmark that chooses between methods
+    imputers.py        KNN, MICE, missForest, DINEOF, Whittaker, SSA and EOF climate regression
+    indices.py         SPEI, SPI, VCI and detrended VCI, standardised per cell and calendar month
+    hidden_drought.py  response time, green-through-drought share and its significance test
+    ledger.py          country storage from GRACE, drought events, drawdown and recovery
+    grid_maps.py       cell maps with borders traced from the grid
+scripts/
+    gapfill_benchmark.py  scores the gap-filling methods and records the choice
+    build_outputs.py      main results
+    validate.py           yields, ERA5-Land, irrigation map, GRACE uncertainty
+    sensitivity.py        thresholds, reference period, event definition
+    country_series.py     national series for every country
+notebooks/01_earth_engine_export.ipynb
+notebooks/02_validation_export.ipynb
+```
+
+## References
+
+* Alam, S., Gebremichael, M., Ban, Z., Scanlon, B. R., Senay, G., Lettenmaier, D. P. (2021).
+  Post-drought groundwater storage recovery in California's Central Valley. *Water Resources
+  Research*, 57. https://doi.org/10.1029/2021WR030352
+* Joodaki, G., Wahr, J., Swenson, S. (2014). Estimating the human contribution to groundwater
+  depletion in the Middle East, from GRACE data, land surface models, and well observations.
+  *Water Resources Research*, 50. https://doi.org/10.1002/2013WR014633
+* Kogan, F. N. (1995). Application of vegetation index and brightness temperature for drought
+  detection. *Advances in Space Research*, 15(11).
+* Ouatiki, H., Boudhar, A., Leblanc, M., Fakir, Y., Chehbouni, A. (2022). When climate variability
+  partly compensates for groundwater depletion: an analysis of the GRACE signal in Morocco.
+  *Journal of Hydrology: Regional Studies*, 42, 101177.
+* Vicente-Serrano, S. M., Beguería, S., López-Moreno, J. I. (2010). A multiscalar drought index
+  sensitive to global warming: the Standardized Precipitation Evapotranspiration Index. *Journal
+  of Climate*, 23(7).
+* Voss, K. A., Famiglietti, J. S., Lo, M., de Linage, C., Rodell, M., Swenson, S. C. (2013).
+  Groundwater depletion in the Middle East from GRACE with implications for transboundary water
+  management in the Tigris-Euphrates-Western Iran region. *Water Resources Research*, 49(2).
+  https://doi.org/10.1002/wrcr.20078
+
+Data: MODIS MOD13A3 and MCD12Q1/MCD12C1 (NASA LP DAAC), CHIRPS (UCSB Climate Hazards Center),
+TerraClimate (Abatzoglou et al., 2018), GRACE/GRACE-FO JPL mascons (Watkins et al., 2015), FAO
+WaPOR v3, country boundaries from US Department of State LSIB 2017, all accessed through Google
+Earth Engine. Map outlines: Natural Earth 1:50m (public domain).
+
+Ines Gasmi · [ines-gasmi.netlify.app](https://ines-gasmi.netlify.app)

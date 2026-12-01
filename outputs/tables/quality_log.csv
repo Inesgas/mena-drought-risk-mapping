@@ -1,0 +1,7 @@
+,count
+ndvi_raw_present,262656
+ndvi_after_qa,263995
+ndvi_spikes_removed,16
+pdsi_clipped,3459
+ndvi_filled,196
+ndvi_fill_method,boosted

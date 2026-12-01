@@ -1,0 +1,4 @@
+variable,use,method,rmse
+ndvi,monitoring (risk-mapping),boosted,0.013430189987304192
+ndvi,forecasting (same month or earlier only),neighbours,0.018927568197250368
+grace,all,hybrid:linear+ssa_climate,1.0745

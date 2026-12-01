@@ -1,0 +1,230 @@
+"""Independent checks: crop yields, a second climate dataset, an irrigation map and GRACE uncertainty.
+
+Needs the validation exports in data/validation/ (see notebooks/02_validation_export.ipynb).
+Writes outputs/tables/validation_*.csv and outputs/figures/validation_*.png.
+"""
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+from scipy.stats import spearmanr
+from sklearn.metrics import roc_auc_score
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+from mena_drought import hidden_drought as hd  # noqa: E402
+from mena_drought import gapfill, indices, ledger, quality  # noqa: E402
+
+DATA, VAL, TAB, FIG = ROOT / "data", ROOT / "data" / "validation", ROOT / "outputs" / "tables", ROOT / "outputs" / "figures"
+FAO_NAMES = {"Iran (Islamic Republic of)": "Iran", "Syrian Arab Republic": "Syria"}
+RAINFED = ["Morocco", "Algeria", "Tunisia", "Libya", "Syria", "Iraq", "Iran", "Jordan", "Lebanon"]
+from mena_drought.grid_maps import style  # noqa: E402
+style()
+
+
+def load():
+    grid, qlog = gapfill.load_filled_grid(DATA, TAB)
+    cells = pd.read_csv(DATA / "mena_cells.csv")
+    df = indices.add_detrended_vci(indices.add_indices(indices.prepare(grid, cells)))
+    return df
+
+
+def yields(df):
+    """Do the drought indices explain national wheat and barley yield anomalies, 2001-2023?"""
+    fao = pd.read_csv(VAL / "faostat_wheat_barley.csv")
+    fao = fao[(fao.Element == "Yield") & (fao.Flag == "A")].copy()  # official figures only; estimates and imputations dropped
+    fao["country"] = fao.Area.replace(FAO_NAMES)
+    fao = fao[fao.country.isin(set(df.country))]
+    out = []
+    for (c, item), g in fao.groupby(["country", "Item"]):
+        g = g.sort_values("Year").set_index("Year").Value.loc[2001:2023]
+        if len(g) < 15 or g.min() <= 0:
+            continue
+        t = g.index.values.astype(float); b = np.polyfit(t, np.log(g.values), 1)
+        anom = np.log(g.values) - np.polyval(b, t)  # log anomaly ~ fractional departure from trend
+        out.append(pd.DataFrame({"country": c, "item": item, "year": g.index, "yield_anom": anom}))
+    y = pd.concat(out)
+    # growing-season conditions on cropland cells: winter cereals, February-April
+    crop = df[df.crop_frac > 0.02].copy()
+    crop["w"] = crop.crop_frac
+    season = crop[crop.month.isin([2, 3, 4])]
+    def wmean(col):
+        s = season.dropna(subset=[col])
+        return (s[col] * s.w).groupby([s.country, s.year]).sum() / s.w.groupby([s.country, s.year]).sum()
+    april = crop[crop.month == 4]
+    def wmean_apr(col):
+        s = april.dropna(subset=[col])
+        return (s[col] * s.w).groupby([s.country, s.year]).sum() / s.w.groupby([s.country, s.year]).sum()
+    X = pd.DataFrame({"VCI (detrended), Feb-Apr": wmean("vci_dt"), "VCI (raw), Feb-Apr": wmean("vci"),
+                      "SPEI-3, April": wmean_apr("spei_3"), "SPEI-6, April": wmean_apr("spei_6"),
+                      "SPEI-12, April": wmean_apr("spei_12"), "SPI-3, April": wmean_apr("spi_3"),
+                      "PDSI, Feb-Apr": wmean("pdsi"), "Soil moisture, Feb-Apr": wmean("soil_z")})
+    X.index.names = ["country", "year"]
+    m = y.join(X, on=["country", "year"]).dropna()
+    rows = []
+    for name in X.columns:
+        for grp, q in (("rain-fed countries", m[m.country.isin(RAINFED)]), ("Egypt and Saudi Arabia (irrigated)", m[m.country.isin(["Egypt", "Saudi Arabia"])])):
+            if len(q) < 20:
+                continue
+            loss = (q.yield_anom < -0.15).astype(int)  # at least ~15% below trend
+            rows.append({"index": name, "group": grp, "country_years": len(q), "spearman_with_yield": round(spearmanr(q[name], q.yield_anom)[0], 2),
+                         "auc_for_loss_years": round(roc_auc_score(loss, -q[name]), 2) if 0 < loss.sum() < len(q) else np.nan,
+                         "loss_years": int(loss.sum())})
+    res = pd.DataFrame(rows)
+    res.to_csv(TAB / "validation_yields.csv", index=False)
+    per = []
+    for c, q in m[m.country.isin(RAINFED)].groupby("country"):
+        if len(q) >= 15:
+            per.append({"country": c, "n": len(q), "spearman_vci_dt": round(spearmanr(q["VCI (detrended), Feb-Apr"], q.yield_anom)[0], 2),
+                        "spearman_spei6": round(spearmanr(q["SPEI-6, April"], q.yield_anom)[0], 2)})
+    pd.DataFrame(per).to_csv(TAB / "validation_yields_by_country.csv", index=False)
+    # figure: every country-year, binned medians, and the fit by country
+    from mena_drought.grid_maps import INK, MUTED
+    r = m[m.country.isin(RAINFED)].copy()
+    r["pct"] = 100 * (np.exp(r.yield_anom) - 1)
+    rho = spearmanr(r["VCI (detrended), Feb-Apr"], r.yield_anom)[0]
+    fig, (ax, bx) = plt.subplots(1, 2, figsize=(12, 4.8), gridspec_kw={"width_ratios": [1.6, 1], "wspace": 0.35})
+    ax.scatter(r["VCI (detrended), Feb-Apr"], r.pct.clip(-80, 120), s=16, color="#9fb7c4", alpha=0.7, lw=0)
+    bins = np.linspace(0, 1, 9)
+    r["bin"] = pd.cut(r["VCI (detrended), Feb-Apr"], bins)
+    g = r.groupby("bin", observed=True).pct
+    mid = [(i.left + i.right) / 2 for i in g.median().index]
+    ax.fill_between(mid, g.quantile(0.25), g.quantile(0.75), color="#1f6f8b", alpha=0.18, lw=0)
+    ax.plot(mid, g.median(), "-o", color="#1f6f8b", lw=2.2, ms=5)
+    ax.axhline(0, color="#c9c3b8", lw=0.8)
+    ax.set_xlabel("cropland VCI, detrended, February–April", color=INK)
+    ax.set_ylabel("wheat and barley yield, % from trend", color=INK)
+    ax.set_title(f"Greener springs, better harvests (Spearman ρ = {rho:.2f})", loc="left", fontsize=12)
+    ax.text(0.01, 0.98, f"{len(r)} official country-years, 7 rain-fed countries, 2001–2023\nline: median by VCI band; "
+            "band: middle half", transform=ax.transAxes, va="top", fontsize=8.5, color=MUTED)
+    ax.set_ylim(-85, 125)
+    pc = pd.DataFrame(per).sort_values("spearman_vci_dt")
+    bx.barh(pc.country, pc.spearman_vci_dt, color=["#1f6f8b" if v >= 0.4 else "#b9c6cc" for v in pc.spearman_vci_dt])
+    for y, v in enumerate(pc.spearman_vci_dt):
+        bx.text(v + 0.015, y, f"{v:.2f}", va="center", fontsize=8.5, color=INK)
+    bx.set_xlim(0, 1)
+    bx.set_title("Fit by country", loc="left", fontsize=12)
+    bx.set_xlabel("Spearman ρ, VCI vs yield", color=INK)
+    for x in (ax, bx):
+        x.spines[["top", "right"]].set_visible(False)
+        x.grid(axis="x" if x is bx else "y", color="#eeeae3", lw=0.6)
+        x.set_axisbelow(True)
+    bx.tick_params(axis="y", length=0)
+    fig.savefig(FIG / "validation_yields.png", dpi=170, bbox_inches="tight", facecolor="white"); plt.close(fig)
+    return res
+
+
+def era5(df):
+    """Repeat the SPEI-based results with ERA5-Land instead of CHIRPS + TerraClimate."""
+    e = pd.read_parquet(VAL / "era5land.parquet")
+    e["date"] = pd.to_datetime(e.date)
+    e["date"] = e.date.dt.to_period("M").dt.to_timestamp()
+    d = df.merge(e, on=["cell_id", "date"], how="left")
+    # Hargreaves reference ET from ERA5-Land temperatures and extraterrestrial radiation
+    lat = np.radians(d.lat); doy = d.date.dt.dayofyear + 14
+    dr = 1 + 0.033 * np.cos(2 * np.pi * doy / 365); dec = 0.409 * np.sin(2 * np.pi * doy / 365 - 1.39)
+    ws = np.arccos(np.clip(-np.tan(lat) * np.tan(dec), -1, 1))
+    ra = 24 * 60 / np.pi * 0.082 * dr * (ws * np.sin(lat) * np.sin(dec) + np.cos(lat) * np.cos(dec) * np.sin(ws)) * 0.408
+    days = d.date.dt.days_in_month
+    d["e_pet"] = 0.0023 * ra * (d.e_t + 17.8) * np.sqrt((d.e_tmax - d.e_tmin).clip(lower=0)) * days
+    d["e_cwb"] = d.e_pr - d.e_pet
+    g = d.groupby("cell_id", sort=False)
+    for k in (6, 12):
+        d[f"e_cwb_{k}"] = g.e_cwb.transform(lambda s: s.rolling(k, min_periods=k).sum())
+        d[f"e_spei_{k}"] = indices.standardise(d, f"e_cwb_{k}", (2001, 2020))
+    summ = pd.read_csv(TAB / "cell_summary.csv").set_index("cell_id")
+    veg = summ.index[summ.vegetated]
+    agree = d[["spei_12", "e_spei_12"]].corr(method="spearman").iloc[0, 1]
+    agree_veg = d[d.cell_id.isin(veg)][["spei_12", "e_spei_12"]].corr(method="spearman").iloc[0, 1]
+    for col in ("rainfall", "e_pr"):
+        d[col + "_12"] = g[col].transform(lambda s: s.rolling(12, min_periods=12).sum())
+        d["z_" + col] = indices.standardise(d, col + "_12", (2001, 2020))
+    rain_agree = d[["z_rainfall", "z_e_pr"]].corr(method="spearman").iloc[0, 1]
+    gs = hd.green_through_drought(d, veg, spei_col="e_spei_6").green_share
+    m = pd.concat([summ.green_share, gs], axis=1, keys=["main", "era5"]).loc[veg].dropna()
+    ann = d.groupby(["cell_id", "year"]).e_spei_12.mean().reset_index()
+    sl = ann.dropna().groupby("cell_id").apply(lambda q: np.polyfit(q.year, q.e_spei_12, 1)[0] * 10)
+    tr = pd.concat([summ.spei12_trend_per_decade, sl], axis=1, keys=["main", "era5"]).dropna()
+    trv = tr.loc[tr.index.isin(veg)]
+    res = pd.DataFrame([{"check": "monthly SPEI-12, CHIRPS+TerraClimate vs ERA5-Land (Spearman, all cell-months)", "value": round(agree, 2)},
+                        {"check": "same, vegetated cells only", "value": round(agree_veg, 2)},
+                        {"check": "12-month rainfall anomaly, CHIRPS vs ERA5-Land (Spearman, all cell-months)", "value": round(rain_agree, 2)},
+                        {"check": "SPEI-12 trend sign agreement, vegetated cells", "value": round((np.sign(trv.main) == np.sign(trv.era5)).mean(), 2)},
+                        {"check": "SPEI-12 trend per cell, sign agreement", "value": round((np.sign(tr.main) == np.sign(tr.era5)).mean(), 2)},
+                        {"check": "SPEI-12 trend per cell (Spearman)", "value": round(tr.corr(method="spearman").iloc[0, 1], 2)},
+                        {"check": "green-through-drought share, ERA5-Land dry months vs main (Spearman)", "value": round(m.corr(method="spearman").iloc[0, 1], 2)},
+                        {"check": "top-30 hidden-drought cells shared", "value": len(set(m.main.nlargest(30).index) & set(m.era5.nlargest(30).index))}])
+    res.to_csv(TAB / "validation_era5land.csv", index=False)
+    return res
+
+
+def irrigation():
+    """Is the hidden-drought share higher where an independent map (GFSAD1000, 2010) shows irrigation?"""
+    irr = pd.read_csv(VAL / "gfsad.csv").set_index("cell_id")
+    s = pd.read_csv(TAB / "cell_summary.csv").set_index("cell_id")
+    v = s[s.vegetated].join(irr)
+    v["irrigated_share_of_cropland"] = (v.irr_major + v.irr_minor) / v.cropland.where(v.cropland > 0.02)
+    rows = []
+    for col in ("green_share", "et_beyond_rain_mm"):
+        q = v.dropna(subset=[col, "irrigated_share_of_cropland"])
+        rows.append({"layer": col, "cells": len(q), "spearman_with_irrigated_share": round(spearmanr(q[col], q.irrigated_share_of_cropland)[0], 2),
+                     "median_irrigated_share_top_tercile": round(q[q[col] >= q[col].quantile(2 / 3)].irrigated_share_of_cropland.median(), 2),
+                     "median_irrigated_share_bottom_tercile": round(q[q[col] <= q[col].quantile(1 / 3)].irrigated_share_of_cropland.median(), 2)})
+    res = pd.DataFrame(rows)
+    res.to_csv(TAB / "validation_irrigation.csv", index=False)
+    return res
+
+
+def grace(df):
+    """Ledger with error bars and with the CSR, GFZ and JPL spherical-harmonic solutions."""
+    cells = df.groupby("cell_id")[["lon", "lat", "country", "land_frac"]].first().reset_index()
+    u = pd.read_parquet(VAL / "grace_uncertainty.parquet")
+    sh = pd.read_parquet(VAL / "grace_sh.parquet")
+    # the spherical-harmonic LAND grids come in metres in Earth Engine; the mascons in cm
+    for col in ("lwe_thickness_csr", "lwe_thickness_gfz", "lwe_thickness_jpl"):
+        sh[col] = sh[col] * 100
+    area = (ledger.KM_PER_DEG ** 2) * np.cos(np.radians(cells.set_index("cell_id").lat)) * cells.set_index("cell_id").land_frac
+    u["month"] = u.date.dt.to_period("M").dt.to_timestamp()
+    u = u.dropna().merge(cells[["cell_id", "country"]], on="cell_id")
+    u["sig_km3"] = u.uncertainty / 1e5 * u.cell_id.map(area)
+    # Errors are fully correlated inside one ~3-degree mascon and independent between mascons:
+    # sum within 3x3-degree blocks, then add the blocks in quadrature.
+    u = u.merge(cells[["cell_id", "lon", "lat"]], on="cell_id")
+    u["block"] = (np.floor(u.lon / 3)).astype(int).astype(str) + "_" + (np.floor(u.lat / 3)).astype(int).astype(str)
+    blk = u.groupby(["country", "month", "block"]).sig_km3.sum()
+    sig = np.sqrt((blk ** 2).groupby(["country", "month"]).sum()).groupby("country").median().rename("monthly_1sigma_km3")
+    led = pd.read_csv(TAB / "drought_water_ledger.csv")
+    # measurement error on two months, plus the gap-filling error (from the benchmark) where the
+    # low point or the months before the drought had to be filled
+    fe = pd.read_csv(TAB / "gapfill_grace_error_by_country.csv")
+    fe = fe[(fe.test == "11-month block") & (fe.method == gapfill.choice(TAB)["grace"])].set_index("country").rmse_km3
+    fill_err = led.country.map(fe).fillna(0)
+    led["fill_1sigma_km3"] = (fill_err * np.sqrt(led.low_month_filled.astype(float) + led.filled_share_before ** 2)).round(1)
+    led["drawdown_1sigma_km3"] = np.sqrt(2 * led.country.map(sig) ** 2 + led.fill_1sigma_km3 ** 2).round(1)
+    led["clear_of_noise_2sigma"] = led.drawdown_beyond_trend_km3 > 2 * led.drawdown_1sigma_km3
+    led.to_csv(TAB / "validation_ledger_uncertainty.csv", index=False)
+    trends = []
+    main = ledger.trends(ledger.country_storage(pd.read_parquet(DATA / "mena_grace_2002_2024.parquet").pipe(lambda x: x[x.date < "2017-01-01"]), cells))
+    trends.append(main.set_index("country").trend_km3_per_year.rename("JPL mascon"))
+    for col, name in (("lwe_thickness_csr", "CSR"), ("lwe_thickness_gfz", "GFZ"), ("lwe_thickness_jpl", "JPL SH")):
+        x = sh[["cell_id", "date", col]].rename(columns={col: "tws_cm"})
+        trends.append(ledger.trends(ledger.country_storage(x, cells)).set_index("country").trend_km3_per_year.rename(name))
+    tr = pd.concat(trends, axis=1).join(sig).round(2)
+    tr.to_csv(TAB / "validation_grace_solutions.csv")
+    return tr
+
+
+def main():
+    df = load()
+    print(yields(df).to_string(index=False))
+    print(era5(df).to_string(index=False))
+    print(irrigation().to_string(index=False))
+    print(grace(df).to_string())
+
+
+if __name__ == "__main__":
+    main()
