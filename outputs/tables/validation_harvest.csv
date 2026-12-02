@@ -1,7 +1,5 @@
 target,inputs,country_years,loss_years,auc,spearman
-production,"VCI (detrended), Feb-Apr",148,43,0.839,0.7
-production,VCI against own country record,148,43,0.863,0.71
-production,VCI + SPEI-6 + soil moisture,148,43,0.863,0.73
-yield,"VCI (detrended), Feb-Apr",147,34,0.736,0.54
-yield,VCI against own country record,147,34,0.764,0.56
-yield,VCI + SPEI-6 + soil moisture,147,34,0.746,0.55
+production,"VCI (detrended), Feb-Apr",154,46,0.829,0.69
+production,VCI + SPEI-6 + soil moisture,154,46,0.858,0.73
+yield,"VCI (detrended), Feb-Apr",153,39,0.72,0.52
+yield,VCI + SPEI-6 + soil moisture,153,39,0.732,0.53

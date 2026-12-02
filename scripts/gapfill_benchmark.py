@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 
 import matplotlib.pyplot as plt
+import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -108,5 +109,31 @@ def plot():
     plt.close(fig)
 
 
+def selection_check():
+    """Does picking the winner flatter its score? Each repeat (NDVI) or gap position (GRACE) is held
+    out in turn, the method is chosen on the others and scored on the held-out one. Compared with
+    the score of the method chosen on everything. Writes outputs/tables/gapfill_selection_check.csv."""
+    rows = []
+    n = pd.read_csv(TAB / "gapfill_ndvi_benchmark.csv")
+    tests = [("NDVI", "realistic gaps", n.pivot_table(index="repeat", columns="method", values="rmse"))]
+    g = pd.read_csv(TAB / "gapfill_grace_benchmark.csv")
+    tests += [("GRACE", t, q.pivot_table(index="label", columns="method", values="rmse_cm")) for t, q in g.groupby("test")]
+    for var, test, P in tests:
+        picks = [P.drop(i).mean().idxmin() for i in P.index]
+        rows.append({"variable": var, "test": test, "held_out_sets": len(P), "chosen_on_all": P.mean().idxmin(),
+                     "rmse_chosen_on_all": P.mean().min(),
+                     "rmse_chosen_on_others": float(np.mean([P.loc[i, k] for i, k in zip(P.index, picks)])),
+                     "same_choice_every_time": len(set(picks)) == 1,
+                     "wins_by_set": "; ".join(f"{k} {v}" for k, v in P.idxmin(axis=1).value_counts().items())})
+    out = pd.DataFrame(rows)
+    out.round(4).to_csv(TAB / "gapfill_selection_check.csv", index=False)
+    return out
+
+
 if __name__ == "__main__":
-    plot() if "--plot" in sys.argv else main()
+    if "--plot" in sys.argv:
+        plot()
+    elif "--check" in sys.argv:
+        print(selection_check().to_string(index=False))
+    else:
+        main(); selection_check()

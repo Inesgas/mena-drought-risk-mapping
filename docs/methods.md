@@ -69,6 +69,12 @@ fields: DINEOF, a Whittaker smoother and singular spectrum analysis.
   cm, r = 0.92, 9 km³ for a country total). The regression alone comes very close (1.37 cm); SSA
   alone does slightly worse (1.43 cm). The ledger uses interpolation for short gaps and the
   EOF-climate-SSA model for long ones.
+* *Does choosing the winner flatter it?* Each repeat (NDVI) or gap position (GRACE) was held out in
+  turn, the method chosen on the others and scored on the one held out. For NDVI the boosted model
+  wins every repeat, so its score stands. For the 11-month GRACE gap the winner changes with the
+  position of the gap (the hybrid twice, MICE twice, SSA once), and choosing without the held-out
+  gap gives 1.49 cm rather than 1.35. The ledger's filling error is scaled up by that ratio; no
+  drought changes from measurable to not measurable (`outputs/tables/gapfill_selection_check.csv`).
 
 Every filled value is flagged. The filling error found in the benchmark is added to the ledger's
 uncertainty wherever a drought's low point or baseline falls in a filled month. Filling changes
@@ -107,12 +113,15 @@ I therefore also scored the indices against production (wheat plus barley, offic
 departure from trend), with three changes to the test: one value per country and year instead of
 one per crop; each input expressed against its own country's record, so that a VCI of 0.4 in
 Morocco and in Iran mean the same thing; and detrended VCI, SPEI-6 and soil moisture combined in a
-ridge regression fitted with each year left out in turn. Against production losses of 15% or more
-(43 of 148 country-years) the AUC is 0.86 (ρ = 0.73); against yield losses it is 0.75. The gap is
-largest where the yield test looked weakest: Tunisia rises from 0.51 to 0.90 and Iraq from 0.47 to
-0.87, so the weak yield fit in Iraq came from the measure, not from river-fed farming. Algeria
-(0.99), Syria (0.97) and Morocco (0.94) are close to perfect. Jordan stays near chance (0.56): its
-cereal area is a few thousand hectares, too small for 1° cells.
+ridge regression fitted with each year left out in turn. Within every fold the trend that defines a
+loss, the scaling and the filling of missing inputs (SPEI-6 in 2001, with the country's training
+mean) use the other years only. Against production losses of 15% or more (46 of 154 country-years)
+the AUC is 0.86 (ρ = 0.73); against yield losses it is 0.73. The gap is
+largest where the yield test looked weakest: Tunisia rises from 0.59 to 0.90 and Iraq from 0.53 to
+0.86, so the weak yield fit in Iraq came from the measure, not from river-fed farming. Syria
+(0.98), Algeria (0.96) and Morocco (0.94) are close to perfect. Jordan stays near chance (0.58): its
+wheat and barley (about 50,000 hectares) are scattered across a strip that only one 1° cell
+counts as cropland, too little to resolve.
 
 ![Spring conditions and harvest losses](../outputs/figures/validation_harvest.png)
 

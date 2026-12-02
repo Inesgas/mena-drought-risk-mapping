@@ -118,67 +118,101 @@ def yields(df):
     return res
 
 
-def harvest_targets():
-    """Official FAOSTAT wheat and barley figures for the rain-fed producers, 2001-2023, as departures
-    from each country's log-linear trend. Yield is the mean of the two crops; production is their sum,
-    so it also counts fields that were sown but never harvested."""
+LOSS = np.log(0.85)  # at least 15% below trend
+
+
+def harvest_series():
+    """Official FAOSTAT wheat and barley figures for the rain-fed producers, 2001-2023, as log values.
+
+    Only figures flagged official (A) are kept. Yield is kept per crop; production is the sum of the
+    two crops, kept only when both are official, so it also counts fields that were sown but never
+    harvested. A series needs at least 15 official years."""
     fao = pd.read_csv(VAL / "faostat_wheat_barley.csv").assign(country=lambda x: x.Area.replace(FAO_NAMES))
     fao = fao[fao.country.isin(RAINFED) & fao.Year.between(2001, 2023)]
-    out = []
-    for kind, element in (("yield", "Yield"), ("production", "Production")):
-        f = fao[fao.Element == element]
-        if kind == "yield":
-            series = [(c, g[g.Flag == "A"].set_index("Year").Value.sort_index()) for (c, _), g in f.groupby(["country", "Item"])]
-        else:
-            t = f.groupby(["country", "Year"]).agg(v=("Value", "sum"), ok=("Flag", lambda x: (x == "A").all()))
-            series = [(c, g.loc[c].v[g.loc[c].ok]) for c, g in t.groupby(level=0)]
-        rows = []
-        for c, g in series:
-            g = g[g > 0]
-            if len(g) >= 15:
-                b = np.polyfit(g.index, np.log(g.values), 1)
-                rows.append(pd.DataFrame({"country": c, "year": g.index, "anom": np.log(g.values) - np.polyval(b, g.index)}))
-        r = pd.concat(rows).groupby(["country", "year"]).anom.mean().reset_index()
-        out.append(r.assign(target=kind, loss=r.anom <= np.log(0.85)))
-    return pd.concat(out)
+    y = fao[(fao.Element == "Yield") & (fao.Flag == "A") & (fao.Value > 0)]
+    p = fao[fao.Element == "Production"].groupby(["country", "Year"]).agg(
+        v=("Value", "sum"), ok=("Flag", lambda f: (f == "A").all() and len(f) == 2))
+    p = p[p.ok & (p.v > 0)].reset_index()
+    L = pd.concat([pd.DataFrame({"target": "yield", "country": y.country, "series": y.Item, "year": y.Year, "logv": np.log(y.Value)}),
+                   pd.DataFrame({"target": "production", "country": p.country, "series": "wheat+barley", "year": p.Year,
+                                 "logv": np.log(p.v)})], ignore_index=True)
+    return L[L.groupby(["target", "country", "series"]).year.transform("size") >= 15].reset_index(drop=True)
 
 
-def harvest_losses(df):
-    """Do spring conditions separate harvest-loss years (at least 15% below trend) from the rest?
+def departures(L, train_years=None):
+    """Country-year departures from each series' log-linear trend, fitted on the training years only
+    (all years when none are given), averaged over the series of a country."""
+    rows = []
+    for _, g in L.groupby(["target", "country", "series"]):
+        fit = g if train_years is None else g[g.year.isin(train_years)]
+        b = np.polyfit(fit.year, fit.logv, 1)
+        rows.append(g.assign(anom=g.logv - np.polyval(b, g.year)))
+    r = pd.concat(rows).groupby(["target", "country", "year"]).anom.mean().reset_index()
+    return r.assign(loss=r.anom <= LOSS)
 
-    Three spring inputs on cropland (detrended VCI and soil moisture over February-April, SPEI-6 in
-    April), each expressed against its own country's record so that countries with greener or drier
-    cropland are comparable, then combined in a ridge regression with each year left out in turn.
-    Scored against yield and against production, which also reflects harvested area."""
-    from sklearn.linear_model import RidgeCV
+
+def fold_labels(L, X, yr):
+    D = departures(L[L.target.isin(X.target.unique())], train_years=set(L.year.unique()) - {yr})
+    return X[["target", "country", "year"]].merge(D, on=["target", "country", "year"], how="left")
+
+
+def within_country(X, train, cols):
+    """Each input against its own country's mean and spread in the training years; a missing value
+    becomes the country's training mean."""
+    Z = X[cols].copy()
+    for c in cols:
+        g = X[train].groupby("country")[c]
+        Z[c] = (X[c] - X.country.map(g.mean())) / X.country.map(g.std()).replace(0, np.nan)
+    return Z.fillna(0)
+
+
+def spring_inputs(df):
+    """Spring conditions on cropland cells (cropland share above 2%, weighted by it): detrended and raw
+    VCI, soil moisture and PDSI over February-April, SPEI and SPI at the end of April."""
     crop = df[df.crop_frac > 0.02].assign(w=lambda x: x.crop_frac)
 
     def wmean(s, col):
         s = s.dropna(subset=[col])
         return (s[col] * s.w).groupby([s.country, s.year]).sum() / s.w.groupby([s.country, s.year]).sum()
     spring, april = crop[crop.month.isin([2, 3, 4])], crop[crop.month == 4]
-    X = pd.DataFrame({"vci": wmean(spring, "vci_dt"), "spei6": wmean(april, "spei_6"), "soil": wmean(spring, "soil_z")})
+    X = pd.DataFrame({"vci": wmean(spring, "vci_dt"), "spei6": wmean(april, "spei_6"), "soil": wmean(spring, "soil_z"),
+                      "vci_raw": wmean(spring, "vci"), "spei3": wmean(april, "spei_3"), "spei12": wmean(april, "spei_12"),
+                      "spi3": wmean(april, "spi_3"), "pdsi": wmean(spring, "pdsi")})
     X.index.names = ["country", "year"]
-    cols = list(X.columns)
+    X["crop_cells"] = crop.groupby("country").cell_id.nunique().reindex(X.index.get_level_values(0)).to_numpy()
+    return X.reset_index()
+
+
+def harvest_losses(df):
+    """Do spring conditions separate harvest-loss years (at least 15% below trend) from the rest?
+
+    Three spring inputs on cropland (detrended VCI and soil moisture over February-April, SPEI-6 at
+    the end of April), each expressed against its own country's record, combined in a ridge
+    regression. Each year is left out in turn, and the trend that defines a loss, the scaling, the gap
+    filling and the penalty are all fitted on the other years. Scored against yield and against
+    production, which also reflects harvested area."""
+    from sklearn.linear_model import RidgeCV
+    X0 = spring_inputs(df)
+    cols = ["vci", "spei6", "soil"]
+    L = harvest_series()
     rows, per = [], []
-    for target, T in harvest_targets().groupby("target"):
-        m = T.merge(X.reset_index(), on=["country", "year"]).dropna().reset_index(drop=True)
-        score = pd.Series(np.nan, index=m.index)
-        for yr in m.year.unique():
+    for target, Lt in L.groupby("target"):
+        m = Lt[["target", "country", "year"]].drop_duplicates().merge(X0, on=["country", "year"]).reset_index(drop=True)
+        score, anom, loss = (pd.Series(np.nan, index=m.index) for _ in range(3))
+        for yr in np.sort(m.year.unique()):
             tr, te = m.year != yr, m.year == yr
-            Z = m[cols].copy()
-            for c in cols:
-                g = m[tr].groupby("country")[c]
-                Z[c] = (m[c] - m.country.map(g.mean())) / m.country.map(g.std())
-            score[te] = -RidgeCV(alphas=np.logspace(-1, 3, 20)).fit(Z[tr], m.anom[tr]).predict(Z[te])
-        vz = m.groupby("country").vci.transform(lambda v: (v - v.mean()) / v.std())
-        for name, s in (("VCI (detrended), Feb-Apr", -m.vci), ("VCI against own country record", -vz),
-                        ("VCI + SPEI-6 + soil moisture", score)):
-            rows.append({"target": target, "inputs": name, "country_years": len(m), "loss_years": int(m.loss.sum()),
-                         "auc": round(roc_auc_score(m.loss, s), 3), "spearman": round(spearmanr(-s, m.anom)[0], 2)})
-        for c, g in m.assign(s=score).groupby("country"):
-            per.append({"target": target, "country": c, "years": len(g), "loss_years": int(g.loss.sum()),
-                        "auc": round(roc_auc_score(g.loss, g.s), 2) if g.loss.nunique() > 1 else np.nan})
+            lab = fold_labels(Lt, m, yr)
+            Z = within_country(m, tr, cols)
+            score[te] = -RidgeCV(alphas=np.logspace(-1, 3, 20)).fit(Z[tr], lab.anom[tr]).predict(Z[te])
+            anom[te], loss[te] = lab.anom[te], lab.loss[te].astype(float)
+        loss = loss.astype(bool)
+        ok, every = m.vci.notna(), pd.Series(True, index=m.index)
+        for name, s, k in (("VCI (detrended), Feb-Apr", -m.vci, ok), ("VCI + SPEI-6 + soil moisture", score, every)):
+            rows.append({"target": target, "inputs": name, "country_years": int(k.sum()), "loss_years": int(loss[k].sum()),
+                         "auc": round(roc_auc_score(loss[k], s[k]), 3), "spearman": round(spearmanr(-s[k], anom[k])[0], 2)})
+        for c, g in m.assign(s=score, loss=loss).groupby("country"):
+            per.append({"target": target, "country": c, "cropland_cells": int(g.crop_cells.iloc[0]), "years": len(g),
+                        "loss_years": int(g.loss.sum()), "auc": round(roc_auc_score(g.loss, g.s), 2) if g.loss.nunique() > 1 else np.nan})
     res, per = pd.DataFrame(rows), pd.DataFrame(per)
     res.to_csv(TAB / "validation_harvest.csv", index=False)
     per.to_csv(TAB / "validation_harvest_by_country.csv", index=False)
@@ -290,6 +324,10 @@ def grace(df):
     # low point or the months before the drought had to be filled
     fe = pd.read_csv(TAB / "gapfill_grace_error_by_country.csv")
     fe = fe[(fe.test == "11-month block") & (fe.method == gapfill.choice(TAB)["grace"])].set_index("country").rmse_km3
+    # the benchmark error of the chosen method is flattered by the choice itself; scale it by the
+    # error found when the method is chosen without the gap it is scored on (gapfill_selection_check)
+    chk = pd.read_csv(TAB / "gapfill_selection_check.csv").set_index(["variable", "test"]).loc[("GRACE", "11-month block")]
+    fe = fe * (chk.rmse_chosen_on_others / chk.rmse_chosen_on_all)
     fill_err = led.country.map(fe).fillna(0)
     led["fill_1sigma_km3"] = (fill_err * np.sqrt(led.low_month_filled.astype(float) + led.filled_share_before ** 2)).round(1)
     led["drawdown_1sigma_km3"] = np.sqrt(2 * led.country.map(sig) ** 2 + led.fill_1sigma_km3 ** 2).round(1)

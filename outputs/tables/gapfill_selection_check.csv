@@ -1,0 +1,4 @@
+variable,test,held_out_sets,chosen_on_all,rmse_chosen_on_all,rmse_chosen_on_others,same_choice_every_time,wins_by_set
+NDVI,realistic gaps,5,boosted,0.0134,0.0134,True,boosted 5
+GRACE,11-month block,5,hybrid:linear+ssa_climate,1.3526,1.4933,False,mice 2; hybrid:linear+ssa_climate 2; ssa 1
+GRACE,single months,5,hybrid:linear+ssa_climate,0.7957,0.8065,False,hybrid:linear+ssa_climate 3; linear 2

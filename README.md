@@ -78,8 +78,8 @@ reflects heat and evaporative demand.
 
 * **Against harvests.** Spring conditions on cropland separate years when wheat and barley
   production fell 15% or more below trend from normal years with an AUC of 0.86 (official FAO
-  figures, 148 country-years, each year left out in turn): 0.99 in Algeria, 0.97 in Syria, 0.94 in
-  Morocco, 0.90 in Tunisia and 0.87 in Iraq. Scored on yield alone the AUC is 0.75, because in a dry
+  figures, 154 country-years, each year left out in turn): 0.98 in Syria, 0.96 in Algeria, 0.94 in
+  Morocco, 0.90 in Tunisia and 0.86 in Iraq. Scored on yield alone the AUC is 0.73, because in a dry
   year much of the loss is fields that are never harvested. In irrigated Egypt and Saudi Arabia
   spring conditions do not relate to harvests, as expected.
 * **Against other data.** The hidden-drought ranking holds with ERA5-Land climate (ρ = 0.85), and
