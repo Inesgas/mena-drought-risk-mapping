@@ -125,6 +125,25 @@ counts as cropland, too little to resolve.
 
 ![Spring conditions and harvest losses](../outputs/figures/validation_harvest.png)
 
+**Does a more flexible model do better?** Ten model families were compared on the same country-years:
+ridge, elastic net, partial least squares and logistic regression, a support vector machine,
+nearest neighbours, random forest, extra trees, and gradient boosting with and without the
+constraint that wetter or greener conditions can only lower the risk. Each was tried on the three
+inputs above and on a fuller set that adds raw VCI, SPEI-3, SPEI-12, SPI-3 and PDSI. The comparison
+is nested: for each left-out year, the settings of every family, the family itself and the input
+set are chosen by five-fold cross-validation, grouped by year, on the other years.
+
+All twenty combinations fall between 0.84 and 0.88 for production losses, with 90% intervals of
+about ±0.05, so none is distinguishable from the others. Choosing the best combination on the
+training years gives 0.85, slightly below the plain ridge regression, because the winner changes
+from fold to fold (random forest in eleven years, extra trees in six, four other combinations in
+the rest). Flexible models do worst on yield losses, where gradient boosting falls to 0.58–0.64
+against 0.73 for the linear models. With about 150 country-years the information is in the inputs
+and in the choice of target, not in the algorithm, so the check keeps the ridge regression
+(`outputs/tables/validation_harvest_models.csv`).
+
+![Ten model families](../outputs/figures/validation_harvest_models.png)
+
 **A second climate dataset (ERA5-Land).** I recomputed SPEI from ERA5-Land precipitation and
 temperature (Hargreaves reference ET). Over vegetated cells, monthly SPEI-12 agrees with the main
 version at ρ = 0.69, and the direction of the 2001–2024 trend agrees in 78% of cells. Over the
@@ -221,9 +240,10 @@ src/mena_drought/
     ledger.py          country storage from GRACE, drought events, drawdown and recovery
     grid_maps.py       cell maps with borders traced from the grid
 scripts/
-    gapfill_benchmark.py  scores the gap-filling methods and records the choice
+    gapfill_benchmark.py  scores the gap-filling methods, records the choice and checks it
     build_outputs.py      main results
     validate.py           yields, harvest losses, ERA5-Land, irrigation map, GRACE uncertainty
+    harvest_models.py     nested comparison of ten model families for the harvest check
     sensitivity.py        thresholds, reference period, event definition
     country_series.py     national series for every country
 notebooks/01_earth_engine_export.ipynb
