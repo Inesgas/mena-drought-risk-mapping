@@ -100,6 +100,22 @@ prices, policy, pests and planted area.
 
 ![Vegetation drought vs yields](../outputs/figures/validation_yields.png)
 
+**Harvest losses: yield or production.** Yield measures what was harvested per hectare that was
+harvested. In a dry year many rain-fed fields in North Africa and the Fertile Crescent are sown and
+then grazed or abandoned, so the loss shows in harvested area and never reaches the yield figure.
+I therefore also scored the indices against production (wheat plus barley, official figures only,
+departure from trend), with three changes to the test: one value per country and year instead of
+one per crop; each input expressed against its own country's record, so that a VCI of 0.4 in
+Morocco and in Iran mean the same thing; and detrended VCI, SPEI-6 and soil moisture combined in a
+ridge regression fitted with each year left out in turn. Against production losses of 15% or more
+(43 of 148 country-years) the AUC is 0.86 (ρ = 0.73); against yield losses it is 0.75. The gap is
+largest where the yield test looked weakest: Tunisia rises from 0.51 to 0.90 and Iraq from 0.47 to
+0.87, so the weak yield fit in Iraq came from the measure, not from river-fed farming. Algeria
+(0.99), Syria (0.97) and Morocco (0.94) are close to perfect. Jordan stays near chance (0.56): its
+cereal area is a few thousand hectares, too small for 1° cells.
+
+![Spring conditions and harvest losses](../outputs/figures/validation_harvest.png)
+
 **A second climate dataset (ERA5-Land).** I recomputed SPEI from ERA5-Land precipitation and
 temperature (Hargreaves reference ET). Over vegetated cells, monthly SPEI-12 agrees with the main
 version at ρ = 0.69, and the direction of the 2001–2024 trend agrees in 78% of cells. Over the
@@ -198,7 +214,7 @@ src/mena_drought/
 scripts/
     gapfill_benchmark.py  scores the gap-filling methods and records the choice
     build_outputs.py      main results
-    validate.py           yields, ERA5-Land, irrigation map, GRACE uncertainty
+    validate.py           yields, harvest losses, ERA5-Land, irrigation map, GRACE uncertainty
     sensitivity.py        thresholds, reference period, event definition
     country_series.py     national series for every country
 notebooks/01_earth_engine_export.ipynb

@@ -76,9 +76,12 @@ reflects heat and evaporative demand.
 
 ## How far the results can be trusted
 
-* **Against harvests.** Vegetation condition in spring tracks official FAO wheat and barley yields
-  in rain-fed countries (Spearman ρ = 0.52, up to 0.83 in Morocco) and separates loss years from
-  normal years with an AUC of 0.78. In irrigated Egypt and Saudi Arabia it does not, as expected.
+* **Against harvests.** Spring conditions on cropland separate years when wheat and barley
+  production fell 15% or more below trend from normal years with an AUC of 0.86 (official FAO
+  figures, 148 country-years, each year left out in turn): 0.99 in Algeria, 0.97 in Syria, 0.94 in
+  Morocco, 0.90 in Tunisia and 0.87 in Iraq. Scored on yield alone the AUC is 0.75, because in a dry
+  year much of the loss is fields that are never harvested. In irrigated Egypt and Saudi Arabia
+  spring conditions do not relate to harvests, as expected.
 * **Against other data.** The hidden-drought ranking holds with ERA5-Land climate (ρ = 0.85), and
   GRACE trends agree across the CSR, GFZ and JPL solutions.
 * **Data quality.** NDVI is screened with the MODIS quality band, outliers are removed, and gaps

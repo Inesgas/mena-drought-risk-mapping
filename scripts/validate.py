@@ -118,6 +118,94 @@ def yields(df):
     return res
 
 
+def harvest_targets():
+    """Official FAOSTAT wheat and barley figures for the rain-fed producers, 2001-2023, as departures
+    from each country's log-linear trend. Yield is the mean of the two crops; production is their sum,
+    so it also counts fields that were sown but never harvested."""
+    fao = pd.read_csv(VAL / "faostat_wheat_barley.csv").assign(country=lambda x: x.Area.replace(FAO_NAMES))
+    fao = fao[fao.country.isin(RAINFED) & fao.Year.between(2001, 2023)]
+    out = []
+    for kind, element in (("yield", "Yield"), ("production", "Production")):
+        f = fao[fao.Element == element]
+        if kind == "yield":
+            series = [(c, g[g.Flag == "A"].set_index("Year").Value.sort_index()) for (c, _), g in f.groupby(["country", "Item"])]
+        else:
+            t = f.groupby(["country", "Year"]).agg(v=("Value", "sum"), ok=("Flag", lambda x: (x == "A").all()))
+            series = [(c, g.loc[c].v[g.loc[c].ok]) for c, g in t.groupby(level=0)]
+        rows = []
+        for c, g in series:
+            g = g[g > 0]
+            if len(g) >= 15:
+                b = np.polyfit(g.index, np.log(g.values), 1)
+                rows.append(pd.DataFrame({"country": c, "year": g.index, "anom": np.log(g.values) - np.polyval(b, g.index)}))
+        r = pd.concat(rows).groupby(["country", "year"]).anom.mean().reset_index()
+        out.append(r.assign(target=kind, loss=r.anom <= np.log(0.85)))
+    return pd.concat(out)
+
+
+def harvest_losses(df):
+    """Do spring conditions separate harvest-loss years (at least 15% below trend) from the rest?
+
+    Three spring inputs on cropland (detrended VCI and soil moisture over February-April, SPEI-6 in
+    April), each expressed against its own country's record so that countries with greener or drier
+    cropland are comparable, then combined in a ridge regression with each year left out in turn.
+    Scored against yield and against production, which also reflects harvested area."""
+    from sklearn.linear_model import RidgeCV
+    crop = df[df.crop_frac > 0.02].assign(w=lambda x: x.crop_frac)
+
+    def wmean(s, col):
+        s = s.dropna(subset=[col])
+        return (s[col] * s.w).groupby([s.country, s.year]).sum() / s.w.groupby([s.country, s.year]).sum()
+    spring, april = crop[crop.month.isin([2, 3, 4])], crop[crop.month == 4]
+    X = pd.DataFrame({"vci": wmean(spring, "vci_dt"), "spei6": wmean(april, "spei_6"), "soil": wmean(spring, "soil_z")})
+    X.index.names = ["country", "year"]
+    cols = list(X.columns)
+    rows, per = [], []
+    for target, T in harvest_targets().groupby("target"):
+        m = T.merge(X.reset_index(), on=["country", "year"]).dropna().reset_index(drop=True)
+        score = pd.Series(np.nan, index=m.index)
+        for yr in m.year.unique():
+            tr, te = m.year != yr, m.year == yr
+            Z = m[cols].copy()
+            for c in cols:
+                g = m[tr].groupby("country")[c]
+                Z[c] = (m[c] - m.country.map(g.mean())) / m.country.map(g.std())
+            score[te] = -RidgeCV(alphas=np.logspace(-1, 3, 20)).fit(Z[tr], m.anom[tr]).predict(Z[te])
+        vz = m.groupby("country").vci.transform(lambda v: (v - v.mean()) / v.std())
+        for name, s in (("VCI (detrended), Feb-Apr", -m.vci), ("VCI against own country record", -vz),
+                        ("VCI + SPEI-6 + soil moisture", score)):
+            rows.append({"target": target, "inputs": name, "country_years": len(m), "loss_years": int(m.loss.sum()),
+                         "auc": round(roc_auc_score(m.loss, s), 3), "spearman": round(spearmanr(-s, m.anom)[0], 2)})
+        for c, g in m.assign(s=score).groupby("country"):
+            per.append({"target": target, "country": c, "years": len(g), "loss_years": int(g.loss.sum()),
+                        "auc": round(roc_auc_score(g.loss, g.s), 2) if g.loss.nunique() > 1 else np.nan})
+    res, per = pd.DataFrame(rows), pd.DataFrame(per)
+    res.to_csv(TAB / "validation_harvest.csv", index=False)
+    per.to_csv(TAB / "validation_harvest_by_country.csv", index=False)
+
+    from mena_drought.grid_maps import INK, MUTED
+    pv = per.pivot(index="country", columns="target", values="auc").sort_values("production")
+    fig, ax = plt.subplots(figsize=(6.6, 4.2))
+    yy = np.arange(len(pv))
+    ax.hlines(yy, pv["yield"], pv["production"], color="#c9c3b8", lw=2)
+    ax.scatter(pv["yield"], yy, color="#b9b2a5", s=45, label="yield loss", zorder=3)
+    ax.scatter(pv["production"], yy, color="#1f6f8b", s=60, label="production loss", zorder=3)
+    ax.axvline(0.5, color="#c9c3b8", lw=0.8, ls=(0, (3, 3)))
+    ax.set_yticks(yy); ax.set_yticklabels(pv.index)
+    ax.set_xlim(0.3, 1.02)
+    a = res.set_index(["target", "inputs"]).auc
+    ax.set_title("Spring conditions and harvest losses", loc="left", fontsize=12)
+    ax.set_xlabel("ROC AUC, each year left out (0.5 = no better than chance)", color=INK)
+    ax.text(0.0, -0.24, f"All countries together: production {a[('production', 'VCI + SPEI-6 + soil moisture')]:.2f}, "
+            f"yield {a[('yield', 'VCI + SPEI-6 + soil moisture')]:.2f}. Wheat and barley, official FAOSTAT figures, 2001–2023.",
+            transform=ax.transAxes, fontsize=8, color=MUTED)
+    ax.legend(frameon=False, fontsize=8.5, loc="lower right")
+    ax.spines[["top", "right"]].set_visible(False); ax.tick_params(axis="y", length=0)
+    ax.grid(axis="x", color="#eeeae3", lw=0.6); ax.set_axisbelow(True)
+    fig.savefig(FIG / "validation_harvest.png", dpi=170, bbox_inches="tight", facecolor="white"); plt.close(fig)
+    return res
+
+
 def era5(df):
     """Repeat the SPEI-based results with ERA5-Land instead of CHIRPS + TerraClimate."""
     e = pd.read_parquet(VAL / "era5land.parquet")
@@ -221,6 +309,7 @@ def grace(df):
 def main():
     df = load()
     print(yields(df).to_string(index=False))
+    print(harvest_losses(df).to_string(index=False))
     print(era5(df).to_string(index=False))
     print(irrigation().to_string(index=False))
     print(grace(df).to_string())

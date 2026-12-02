@@ -1,0 +1,15 @@
+target,country,years,loss_years,auc
+production,Algeria,20,5,0.99
+production,Iran,21,4,0.76
+production,Iraq,21,6,0.87
+production,Jordan,22,6,0.56
+production,Morocco,22,9,0.94
+production,Syria,22,6,0.97
+production,Tunisia,20,7,0.9
+yield,Algeria,20,4,0.92
+yield,Iran,19,4,0.85
+yield,Iraq,22,3,0.47
+yield,Jordan,22,6,0.54
+yield,Morocco,22,7,0.93
+yield,Syria,22,5,0.94
+yield,Tunisia,20,5,0.51
