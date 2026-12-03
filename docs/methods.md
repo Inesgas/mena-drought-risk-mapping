@@ -67,8 +67,11 @@ fields: DINEOF, a Whittaker smoother and singular spectrum analysis.
   component from the same month's rainfall, evapotranspiration and soil moisture with a ridge
   regression, and fills what the climate does not explain with singular spectrum analysis (1.35
   cm, r = 0.92, 9 km³ for a country total). The regression alone comes very close (1.37 cm); SSA
-  alone does slightly worse (1.43 cm). The ledger uses interpolation for short gaps and the
-  EOF-climate-SSA model for long ones.
+  alone does slightly worse (1.43 cm). Autoregressive prediction of the same components, forward
+  from before the gap and backward from after it, scored best for the mission gap in a recent
+  global comparison (Lecomte et al., 2024); here it gives 1.53 cm, and the trend-plus-seasonal fit
+  2.04 cm. The ledger uses interpolation for short gaps and the EOF-climate-SSA model for long
+  ones.
 * *Does choosing the winner flatter it?* Each repeat (NDVI) or gap position (GRACE) was held out in
   turn, the method chosen on the others and scored on the one held out. For NDVI the boosted model
   wins every repeat, so its score stands. For the 11-month GRACE gap the winner changes with the
@@ -196,6 +199,20 @@ things have not been done for MENA:
   use exceeds rainfall. Together the two layers separate groundwater-buffered agriculture from
   river-fed agriculture that inherits drought from upstream.
 
+## How each choice stands against the literature
+
+| Step | What is done here | Basis in the literature | Where it departs, and why |
+|---|---|---|---|
+| Testing gap filling | Observed values hidden in the shapes real gaps take, then restored and scored | Standard design for remote-sensing time series (Kandasamy et al., 2013; Moreno-Martínez et al., 2020) and for GRACE (Lecomte et al., 2024) | Gap shapes copied from this record's own cloud and mission gaps, not drawn at random |
+| NDVI gaps | Ten methods compared; boosted trees on neighbours, climate and season chosen | Whittaker smoother (Eilers, 2003; Atzberger and Eilers, 2011), DINEOF (Beckers and Rixen, 2003), KNN (Troyanskaya et al., 2001), MICE (van Buuren and Groothuis-Oudshoorn, 2011), missForest (Stekhoven and Bühlmann, 2012) | The winner is a learned model rather than a smoother; it wins all five repeats |
+| GRACE gaps | Interpolation for one- or two-month gaps; EOFs of the storage field regressed on climate, with SSA on the remainder, for the 11-month mission gap | The families compared by Lecomte et al. (2024): trend plus seasonal fit, SSA (Kondrashov and Ghil, 2006; Yi and Sneeuw, 2021) and autoregressive prediction; climate-driven reconstruction (Humphrey and Gudmundsson, 2019) | Autoregressive prediction, best in the global test of Lecomte et al., scores 1.53 cm here against 1.35 cm: in dry regions storage follows rainfall, so climate drivers add information. Errors are within the 0.9–1.7 cm range they report |
+| Optimism of the winner | Method chosen without the gap it is scored on; ledger error scaled up accordingly | Selection bias in model choice (Cawley and Talbot, 2010) | — |
+| Uncertainty of filled values | Benchmark error carried into the storage ledger's uncertainty | Multiple imputation is the general remedy (Rubin, 1987) | A single fill plus its measured error is used instead, because the error of each method is known directly from the benchmark |
+| Drought indices | VCI (Kogan, 1995) with drought below 0.35; SPEI (Vicente-Serrano et al., 2010) | 0.35 is the VCI threshold used operationally by Kenya's drought authority (Klisch and Atzberger, 2016) | VCI is detrended per cell, because greening and irrigation expansion raise NDVI over time and would otherwise make early years look dry; this is an adaptation of the standard index |
+| Harvest losses | Production and yield departures from a log-linear trend, at least 15% below | Log-linear and linear detrending are the common choices (Lu et al., 2017) | Production is preferred to yield: in drought, rain-fed fields are abandoned, which yield does not record (JRC, 2021, on northern Syria and Iraq) |
+| Testing on harvests | Each year left out; trend, scaling and gap filling refitted without it; model family chosen by inner folds | Leakage from preprocessing on the full data (Kaufman et al., 2012; Kapoor and Narayanan, 2023); nested leave-one-year-out for national grain yields (Meroni et al., 2021) | — |
+| Choice of model | Ten families compared; plain ridge kept | Meroni et al. (2021) found simple benchmarks beat many machine-learning models on small national yield data | — |
+
 ## Limits
 
 * **The vegetation drought index uses 2001–2020 as its reference.** It also removes each cell's
@@ -255,14 +272,57 @@ notebooks/02_validation_export.ipynb
 * Alam, S., Gebremichael, M., Ban, Z., Scanlon, B. R., Senay, G., Lettenmaier, D. P. (2021).
   Post-drought groundwater storage recovery in California's Central Valley. *Water Resources
   Research*, 57. https://doi.org/10.1029/2021WR030352
+* Atzberger, C., Eilers, P. H. C. (2011). A time series for monitoring vegetation activity and
+  phenology at 10-daily time steps covering large parts of South America. *International Journal
+  of Digital Earth*, 4(5), 365–386.
+* Beckers, J.-M., Rixen, M. (2003). EOF calculations and data filling from incomplete
+  oceanographic datasets. *Journal of Atmospheric and Oceanic Technology*, 20(12), 1839–1856.
+* Cawley, G. C., Talbot, N. L. C. (2010). On over-fitting in model selection and subsequent
+  selection bias in performance evaluation. *Journal of Machine Learning Research*, 11, 2079–2107.
+* Eilers, P. H. C. (2003). A perfect smoother. *Analytical Chemistry*, 75(14), 3631–3636.
+* Humphrey, V., Gudmundsson, L. (2019). GRACE-REC: a reconstruction of climate-driven water storage
+  changes over the last century. *Earth System Science Data*, 11, 1153–1170.
+  https://doi.org/10.5194/essd-11-1153-2019
 * Joodaki, G., Wahr, J., Swenson, S. (2014). Estimating the human contribution to groundwater
   depletion in the Middle East, from GRACE data, land surface models, and well observations.
   *Water Resources Research*, 50. https://doi.org/10.1002/2013WR014633
+* JRC (2021). Failed winter crops in northern Syria and Iraq. ASAP Special Focus, European
+  Commission Joint Research Centre, August 2021.
+* Kandasamy, S., Baret, F., Verger, A., Neveux, P., Weiss, M. (2013). A comparison of methods for
+  smoothing and gap filling time series of remote sensing observations. *Biogeosciences*, 10,
+  4055–4071. https://doi.org/10.5194/bg-10-4055-2013
+* Kapoor, S., Narayanan, A. (2023). Leakage and the reproducibility crisis in machine-learning-based
+  science. *Patterns*, 4(9), 100804.
+* Kaufman, S., Rosset, S., Perlich, C., Stitelman, O. (2012). Leakage in data mining: formulation,
+  detection, and avoidance. *ACM Transactions on Knowledge Discovery from Data*, 6(4).
+* Klisch, A., Atzberger, C. (2016). Operational drought monitoring in Kenya using MODIS NDVI time
+  series. *Remote Sensing*, 8(4), 267. https://doi.org/10.3390/rs8040267
 * Kogan, F. N. (1995). Application of vegetation index and brightness temperature for drought
   detection. *Advances in Space Research*, 15(11).
+* Kondrashov, D., Ghil, M. (2006). Spatio-temporal filling of missing points in geophysical data
+  sets. *Nonlinear Processes in Geophysics*, 13, 151–159.
+* Lecomte, H., Rosat, S., Mandea, M. (2024). Gap filling between GRACE and GRACE-FO missions:
+  assessment of interpolation techniques. *Journal of Geodesy*, 98, 107.
+  https://doi.org/10.1007/s00190-024-01917-3
+* Lu, J., Carbone, G. J., Gao, P. (2017). Detrending crop yield data for spatial visualization of
+  drought impacts in the United States, 1895–2014. *Agricultural and Forest Meteorology*, 237–238,
+  196–208.
+* Meroni, M., Waldner, F., Seguini, L., Kerdiles, H., Rembold, F. (2021). Yield forecasting with
+  machine learning and small data: what gains for grains? *Agricultural and Forest Meteorology*,
+  308–309, 108555.
+* Moreno-Martínez, Á., Izquierdo-Verdiguier, E., Maneta, M. P., et al. (2020). Multispectral high
+  resolution sensor fusion for smoothing and gap-filling in the cloud. *Remote Sensing of
+  Environment*, 247, 111901.
 * Ouatiki, H., Boudhar, A., Leblanc, M., Fakir, Y., Chehbouni, A. (2022). When climate variability
   partly compensates for groundwater depletion: an analysis of the GRACE signal in Morocco.
   *Journal of Hydrology: Regional Studies*, 42, 101177.
+* Rubin, D. B. (1987). *Multiple Imputation for Nonresponse in Surveys*. Wiley.
+* Stekhoven, D. J., Bühlmann, P. (2012). MissForest: non-parametric missing value imputation for
+  mixed-type data. *Bioinformatics*, 28(1), 112–118.
+* Troyanskaya, O., Cantor, M., Sherlock, G., et al. (2001). Missing value estimation methods for
+  DNA microarrays. *Bioinformatics*, 17(6), 520–525.
+* van Buuren, S., Groothuis-Oudshoorn, K. (2011). mice: multivariate imputation by chained
+  equations in R. *Journal of Statistical Software*, 45(3).
 * Vicente-Serrano, S. M., Beguería, S., López-Moreno, J. I. (2010). A multiscalar drought index
   sensitive to global warming: the Standardized Precipitation Evapotranspiration Index. *Journal
   of Climate*, 23(7).
@@ -270,6 +330,8 @@ notebooks/02_validation_export.ipynb
   Groundwater depletion in the Middle East from GRACE with implications for transboundary water
   management in the Tigris-Euphrates-Western Iran region. *Water Resources Research*, 49(2).
   https://doi.org/10.1002/wrcr.20078
+* Yi, S., Sneeuw, N. (2021). Filling the data gaps within GRACE missions using singular spectrum
+  analysis. *Journal of Geophysical Research: Solid Earth*, 126, e2020JB021227.
 
 Data: MODIS MOD13A3 and MCD12Q1/MCD12C1 (NASA LP DAAC), CHIRPS (UCSB Climate Hazards Center),
 TerraClimate (Abatzoglou et al., 2018), GRACE/GRACE-FO JPL mascons (Watkins et al., 2015), FAO

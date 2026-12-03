@@ -61,13 +61,18 @@ NAMES = {
     "mice": "MICE (Bayesian ridge)", "missforest": "missForest (random trees)", "dineof": "DINEOF (EOF)",
     "boosted": "Boosted trees", "stacked": "Stacked ensemble", "harmonic": "Trend + seasonal cycle",
     "harmonic_climate": "Trend + season + climate", "ssa": "SSA on EOFs", "eof_climate": "EOFs + climate regression",
-    "ssa_climate": "EOFs: climate + SSA",
+    "ssa_climate": "EOFs: climate + SSA", "ar": "Autoregressive prediction",
 }
 
 
-def label(m):
+def label(m, used=None):
     if m.startswith("hybrid:"):
-        return "Hybrid used here"
+        if m == used:
+            return "Hybrid used here"
+        short = {"linear": "interpolation", "ar": "AR", "ssa_climate": "climate + SSA", "ssa": "SSA",
+                 "mice": "MICE", "eof_climate": "EOF regression", "boosted": "boosted trees"}
+        a, b = m.split(":")[1].split("+")
+        return f"Hybrid: {short.get(a, a)} + {short.get(b, b)}"
     return NAMES.get(m, m)
 
 
@@ -80,12 +85,13 @@ def plot():
     panels = [("NDVI · one- and two-month gaps", nd, "RMSE on hidden values (NDVI)"),
               ("GRACE · single missing months", gr.loc["single months"], "RMSE (cm of water)"),
               ("GRACE · 11-month gap", gr.loc["11-month block"], "RMSE (cm of water)")]
-    fig, axes = plt.subplots(1, 3, figsize=(15, 5.6), gridspec_kw={"wspace": 0.75})
+    used = pd.read_csv(TAB / "gapfill_choice.csv").set_index("variable").method.get("grace")
+    fig, axes = plt.subplots(1, 3, figsize=(15.5, 6.2), gridspec_kw={"wspace": 0.8})
     for ax, (title, t, xl) in zip(axes, panels):
         t = t.sort_values("mean", ascending=False)
         best = t["mean"].idxmin()
         colors = ["#1f6f8b" if m == best else "#b9c6cc" for m in t.index]
-        ax.barh([label(m) for m in t.index], t["mean"], xerr=t["std"], color=colors,
+        ax.barh([label(m, used) for m in t.index], t["mean"], xerr=t["std"], color=colors,
                 error_kw=dict(ecolor="#7d8a90", lw=0.8, capsize=2))
         for y, (m, v) in enumerate(t["mean"].items()):
             ax.text(v + t["std"].fillna(0).iloc[y] + t["mean"].max() * 0.02, y, f"{v:.3f}" if v < 0.1 else f"{v:.2f}",

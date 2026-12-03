@@ -251,3 +251,59 @@ single months,hybrid:linear+ssa_climate,Syria,2.4
 single months,hybrid:linear+ssa_climate,Tunisia,0.59
 single months,hybrid:linear+ssa_climate,Western Sahara,0.85
 single months,hybrid:linear+ssa_climate,Yemen,1.82
+11-month block,ar,Algeria,11.51
+11-month block,ar,Egypt,5.11
+11-month block,ar,Iran,30.3
+11-month block,ar,Iraq,11.44
+11-month block,ar,Libya,8.87
+11-month block,ar,Mauritania,6.95
+11-month block,ar,Morocco,7.52
+11-month block,ar,Oman,1.79
+11-month block,ar,Saudi Arabia,10.74
+11-month block,ar,Sudan,14.92
+11-month block,ar,Syria,4.68
+11-month block,ar,Tunisia,1.24
+11-month block,ar,Western Sahara,1.06
+11-month block,ar,Yemen,2.17
+11-month block,hybrid:linear+ar,Algeria,11.51
+11-month block,hybrid:linear+ar,Egypt,5.11
+11-month block,hybrid:linear+ar,Iran,30.3
+11-month block,hybrid:linear+ar,Iraq,11.44
+11-month block,hybrid:linear+ar,Libya,8.87
+11-month block,hybrid:linear+ar,Mauritania,6.95
+11-month block,hybrid:linear+ar,Morocco,7.52
+11-month block,hybrid:linear+ar,Oman,1.79
+11-month block,hybrid:linear+ar,Saudi Arabia,10.74
+11-month block,hybrid:linear+ar,Sudan,14.92
+11-month block,hybrid:linear+ar,Syria,4.68
+11-month block,hybrid:linear+ar,Tunisia,1.24
+11-month block,hybrid:linear+ar,Western Sahara,1.06
+11-month block,hybrid:linear+ar,Yemen,2.17
+single months,ar,Algeria,9.11
+single months,ar,Egypt,4.4
+single months,ar,Iran,16.13
+single months,ar,Iraq,6.41
+single months,ar,Libya,6.73
+single months,ar,Mauritania,6.33
+single months,ar,Morocco,2.98
+single months,ar,Oman,1.38
+single months,ar,Saudi Arabia,8.61
+single months,ar,Sudan,11.8
+single months,ar,Syria,2.96
+single months,ar,Tunisia,0.97
+single months,ar,Western Sahara,1.09
+single months,ar,Yemen,1.99
+single months,hybrid:linear+ar,Algeria,7.78
+single months,hybrid:linear+ar,Egypt,3.89
+single months,hybrid:linear+ar,Iran,13.74
+single months,hybrid:linear+ar,Iraq,5.03
+single months,hybrid:linear+ar,Libya,6.19
+single months,hybrid:linear+ar,Mauritania,4.71
+single months,hybrid:linear+ar,Morocco,2.25
+single months,hybrid:linear+ar,Oman,1.18
+single months,hybrid:linear+ar,Saudi Arabia,6.97
+single months,hybrid:linear+ar,Sudan,11.56
+single months,hybrid:linear+ar,Syria,2.46
+single months,hybrid:linear+ar,Tunisia,0.64
+single months,hybrid:linear+ar,Western Sahara,0.85
+single months,hybrid:linear+ar,Yemen,1.83
