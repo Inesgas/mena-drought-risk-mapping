@@ -120,7 +120,10 @@ long record available is national harvests.
 **Harvests.** Spring conditions on cropland pick out the years in which wheat and barley
 production fell at least 15% below trend with an AUC of 0.86, where 0.5 is a coin toss and 1 is
 perfect (official FAO figures, 154 country-years, each year predicted by a model that had never
-seen it). It reaches 0.98 in Syria, 0.96 in Algeria, 0.94 in Morocco and 0.90 in Tunisia. One
+seen it). USDA estimates, which agree closely with FAO where both exist and also cover Libya,
+Lebanon and the years Iraq did not report, give 0.84 across nine countries and 207 country-years:
+0.99 in Iraq, 0.97 in Syria, 0.94 in Morocco, 0.93 in Algeria and 0.88 in Tunisia. Jordan and
+Lebanon, each with a single cropland cell at this resolution, stay near chance. One
 finding surprised me. Scored against *yield*, the standard measure, the same signal looks much
 weaker (0.73). In a drought, many farmers in the region do not harvest a failed crop at all; they
 graze it or abandon it. Yield, measured only on harvested land, never sees those fields.
@@ -188,7 +191,7 @@ harvests, so triggers need to be built on water supply instead.
 ## Data and methods
 
 Built in Google Earth Engine from MODIS, CHIRPS, TerraClimate, GRACE/GRACE-FO (JPL mascons) and
-FAO WaPOR v3, with ERA5-Land, GFSAD and FAOSTAT used for validation; map outlines from Natural
+FAO WaPOR v3, with ERA5-Land, GFSAD, FAOSTAT and USDA used for validation; map outlines from Natural
 Earth. All inputs, code and outputs are in this repository. The full methods, every check, the
 limits, and how each choice compares with the published literature are in
 [docs/methods.md](docs/methods.md).

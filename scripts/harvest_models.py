@@ -198,7 +198,7 @@ def plot():
             t.set_fontweight("semibold")
     ax.set_title("Spring conditions and harvest losses: ten model families", loc="left", fontsize=12)
     ax.set_xlabel("ROC AUC, each year left out (lines: 90% interval)", color=INK)
-    ax.text(0, -0.17, "Wheat and barley, official FAOSTAT figures, seven rain-fed countries, 2001–2023. Core: detrended VCI, "
+    ax.text(0, -0.17, "Wheat and barley, USDA estimates, nine rain-fed countries, 2001–2023. Core: detrended VCI, "
             "SPEI-6, soil moisture.\nFull: plus raw VCI, SPEI-3, SPEI-12, SPI-3, PDSI. Settings, family and inputs chosen on training years only.",
             transform=ax.transAxes, fontsize=8, color=MUTED)
     ax.legend(frameon=False, fontsize=8.5, loc="lower left")

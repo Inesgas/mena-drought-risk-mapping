@@ -131,6 +131,16 @@ largest where the yield test looked weakest: Tunisia rises from 0.59 to 0.90 and
 wheat and barley (about 50,000 hectares) are scattered across a strip that only one 1° cell
 counts as cropland, too little to resolve.
 
+**A second harvest record.** FAOSTAT's official figures leave gaps: Libya and Lebanon have none
+flagged official, and Iraq is missing several years. USDA's Production, Supply and Distribution
+estimates are complete for every country and year (`data/validation/usda_psd_wheat_barley.csv`).
+Where both exist, the two agree closely: production departures correlate at r = 0.90 and give the
+same loss call in 91% of country-years. With USDA as the record, the check covers nine countries
+and 207 country-years (49 loss years) and the AUC is 0.84 (ρ = 0.61); against yield it is 0.76.
+By country: Iraq 0.99, Syria 0.97, Morocco 0.94, Algeria 0.93, Tunisia 0.88, Iran 0.82. Jordan
+(0.56) and Lebanon, with one cropland cell each, cannot be resolved at 1°; Libya has only one loss
+year in the record. The chart below shows the USDA results by country.
+
 ![Spring conditions and harvest losses](../outputs/figures/validation_harvest.png)
 
 **Does a more flexible model do better?** Ten model families were compared on the same country-years:
@@ -141,13 +151,14 @@ inputs above and on a fuller set that adds raw VCI, SPEI-3, SPEI-12, SPI-3 and P
 is nested: for each left-out year, the settings of every family, the family itself and the input
 set are chosen by five-fold cross-validation, grouped by year, on the other years.
 
-All twenty combinations fall between 0.84 and 0.88 for production losses, with 90% intervals of
-about ±0.05, so none is distinguishable from the others. Choosing the best combination on the
-training years gives 0.85, slightly below the plain ridge regression, because the winner changes
-from fold to fold (random forest in eleven years, extra trees in six, four other combinations in
-the rest). Flexible models do worst on yield losses, where gradient boosting falls to 0.58–0.64
-against 0.73 for the linear models. With about 150 country-years the information is in the inputs
-and in the choice of target, not in the algorithm, so the check keeps the ridge regression
+On the USDA record (207 country-years), all twenty combinations fall between 0.81 and 0.88 for
+production losses, with 90% intervals of about ±0.05. The fuller input set scores a little higher
+in every family (0.84–0.88 against 0.81–0.86), but choosing the best combination on the training
+years gives 0.82, below the plain ridge regression, because the winner changes from fold to fold
+(logistic regression in twelve years, the support vector machine and partial least squares in
+four each, others in the rest). Gradient boosting and the random forest do worst, especially on
+yield losses. With about 200 country-years the information is in the inputs and in the choice of
+target, not in the algorithm, so the check keeps the ridge regression
 (`outputs/tables/validation_harvest_models.csv`).
 
 ![Ten model families](../outputs/figures/validation_harvest_models.png)

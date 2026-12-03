@@ -121,21 +121,34 @@ def yields(df):
 LOSS = np.log(0.85)  # at least 15% below trend
 
 
-def harvest_series():
-    """Official FAOSTAT wheat and barley figures for the rain-fed producers, 2001-2023, as log values.
+def harvest_series(source: str = "usda"):
+    """Wheat and barley figures for the rain-fed producers, 2001-2023, as log values.
 
-    Only figures flagged official (A) are kept. Yield is kept per crop; production is the sum of the
-    two crops, kept only when both are official, so it also counts fields that were sown but never
-    harvested. A series needs at least 15 official years."""
-    fao = pd.read_csv(VAL / "faostat_wheat_barley.csv").assign(country=lambda x: x.Area.replace(FAO_NAMES))
-    fao = fao[fao.country.isin(RAINFED) & fao.Year.between(2001, 2023)]
-    y = fao[(fao.Element == "Yield") & (fao.Flag == "A") & (fao.Value > 0)]
-    p = fao[fao.Element == "Production"].groupby(["country", "Year"]).agg(
-        v=("Value", "sum"), ok=("Flag", lambda f: (f == "A").all() and len(f) == 2))
-    p = p[p.ok & (p.v > 0)].reset_index()
-    L = pd.concat([pd.DataFrame({"target": "yield", "country": y.country, "series": y.Item, "year": y.Year, "logv": np.log(y.Value)}),
-                   pd.DataFrame({"target": "production", "country": p.country, "series": "wheat+barley", "year": p.Year,
-                                 "logv": np.log(p.v)})], ignore_index=True)
+    source="usda" (the main record): USDA Production, Supply and Distribution estimates, complete for
+    every country and year. source="fao": FAOSTAT figures flagged official (A) only, kept as an
+    independent check. Yield is kept per crop; production is the sum of the two crops, so it also
+    counts fields that were sown but never harvested. A series needs at least 15 years."""
+    if source == "usda":
+        u = pd.read_csv(VAL / "usda_psd_wheat_barley.csv")
+        u = u[u.country.isin(RAINFED) & u.market_year.between(2001, 2023)]
+        u = u[(u.production_1000t > 0) & (u.area_harvested_1000ha > 0)]
+        y = pd.DataFrame({"target": "yield", "country": u.country, "series": u.crop, "year": u.market_year,
+                          "logv": np.log(u.production_1000t / u.area_harvested_1000ha)})
+        p = u.groupby(["country", "market_year"]).agg(v=("production_1000t", "sum"), n=("crop", "size")).reset_index()
+        p = p[p.n == 2]
+        pr = pd.DataFrame({"target": "production", "country": p.country, "series": "wheat+barley", "year": p.market_year,
+                           "logv": np.log(p.v)})
+        L = pd.concat([y, pr], ignore_index=True)
+    else:
+        fao = pd.read_csv(VAL / "faostat_wheat_barley.csv").assign(country=lambda x: x.Area.replace(FAO_NAMES))
+        fao = fao[fao.country.isin(RAINFED) & fao.Year.between(2001, 2023)]
+        y = fao[(fao.Element == "Yield") & (fao.Flag == "A") & (fao.Value > 0)]
+        p = fao[fao.Element == "Production"].groupby(["country", "Year"]).agg(
+            v=("Value", "sum"), ok=("Flag", lambda f: (f == "A").all() and len(f) == 2))
+        p = p[p.ok & (p.v > 0)].reset_index()
+        L = pd.concat([pd.DataFrame({"target": "yield", "country": y.country, "series": y.Item, "year": y.Year, "logv": np.log(y.Value)}),
+                       pd.DataFrame({"target": "production", "country": p.country, "series": "wheat+barley", "year": p.Year,
+                                     "logv": np.log(p.v)})], ignore_index=True)
     return L[L.groupby(["target", "country", "series"]).year.transform("size") >= 15].reset_index(drop=True)
 
 
@@ -213,6 +226,19 @@ def harvest_losses(df):
         for c, g in m.assign(s=score, loss=loss).groupby("country"):
             per.append({"target": target, "country": c, "cropland_cells": int(g.crop_cells.iloc[0]), "years": len(g),
                         "loss_years": int(g.loss.sum()), "auc": round(roc_auc_score(g.loss, g.s), 2) if g.loss.nunique() > 1 else np.nan})
+    # the same check on the official FAOSTAT record
+    for target, Lt in harvest_series("fao").groupby("target"):
+        m = Lt[["target", "country", "year"]].drop_duplicates().merge(X0, on=["country", "year"]).reset_index(drop=True)
+        score, anom, loss = (pd.Series(np.nan, index=m.index) for _ in range(3))
+        for yr in np.sort(m.year.unique()):
+            tr, te = m.year != yr, m.year == yr
+            lab = fold_labels(Lt, m, yr)
+            Z = within_country(m, tr, cols)
+            score[te] = -RidgeCV(alphas=np.logspace(-1, 3, 20)).fit(Z[tr], lab.anom[tr]).predict(Z[te])
+            anom[te], loss[te] = lab.anom[te], lab.loss[te].astype(float)
+        rows.append({"target": target, "inputs": "VCI + SPEI-6 + soil moisture, FAOSTAT official", "country_years": len(m),
+                     "loss_years": int(loss.sum()), "auc": round(roc_auc_score(loss.astype(bool), score), 3),
+                     "spearman": round(spearmanr(-score, anom)[0], 2)})
     res, per = pd.DataFrame(rows), pd.DataFrame(per)
     res.to_csv(TAB / "validation_harvest.csv", index=False)
     per.to_csv(TAB / "validation_harvest_by_country.csv", index=False)
@@ -231,7 +257,7 @@ def harvest_losses(df):
     ax.set_title("Spring conditions and harvest losses", loc="left", fontsize=12)
     ax.set_xlabel("ROC AUC, each year left out (0.5 = no better than chance)", color=INK)
     ax.text(0.0, -0.24, f"All countries together: production {a[('production', 'VCI + SPEI-6 + soil moisture')]:.2f}, "
-            f"yield {a[('yield', 'VCI + SPEI-6 + soil moisture')]:.2f}. Wheat and barley, official FAOSTAT figures, 2001–2023.",
+            f"yield {a[('yield', 'VCI + SPEI-6 + soil moisture')]:.2f}. Wheat and barley, USDA estimates, 2001–2023.",
             transform=ax.transAxes, fontsize=8, color=MUTED)
     ax.legend(frameon=False, fontsize=8.5, loc="lower right")
     ax.spines[["top", "right"]].set_visible(False); ax.tick_params(axis="y", length=0)

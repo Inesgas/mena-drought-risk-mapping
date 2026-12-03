@@ -1,47 +1,47 @@
 left_out,family,inputs,inner_auc,target
-2001,Extra trees,full,0.891,production
-2002,Extra trees,full,0.887,production
-2003,Random forest,core,0.88,production
-2004,Random forest,core,0.888,production
-2005,Random forest,core,0.88,production
-2006,Random forest,full,0.883,production
-2007,Random forest,core,0.898,production
-2008,Extra trees,full,0.836,production
-2009,Random forest,core,0.867,production
-2010,Random forest,core,0.893,production
-2011,Random forest,core,0.884,production
-2012,Extra trees,full,0.887,production
-2013,"Gradient boosting, monotone",full,0.9,production
-2014,Support vector machine,full,0.894,production
-2015,Extra trees,full,0.888,production
-2016,Random forest,full,0.897,production
-2017,Random forest,full,0.893,production
-2018,Support vector machine,full,0.869,production
-2019,Support vector machine,full,0.888,production
-2020,Logistic regression,full,0.902,production
-2021,Random forest,core,0.874,production
-2022,"Gradient boosting, monotone",full,0.913,production
-2023,Extra trees,full,0.894,production
-2001,Elastic net,core,0.735,yield
-2002,Logistic regression,full,0.751,yield
-2003,Support vector machine,core,0.757,yield
-2004,Extra trees,core,0.724,yield
-2005,Support vector machine,core,0.742,yield
-2006,Logistic regression,full,0.751,yield
-2007,Support vector machine,full,0.759,yield
-2008,Support vector machine,core,0.698,yield
-2009,Support vector machine,core,0.746,yield
-2010,Partial least squares,full,0.75,yield
-2011,Partial least squares,full,0.737,yield
-2012,Partial least squares,full,0.737,yield
-2013,Partial least squares,full,0.741,yield
-2014,Support vector machine,core,0.721,yield
-2015,Extra trees,full,0.747,yield
-2016,Support vector machine,core,0.735,yield
-2017,Elastic net,core,0.751,yield
-2018,Ridge regression,full,0.723,yield
-2019,Partial least squares,full,0.723,yield
-2020,Support vector machine,core,0.737,yield
-2021,Support vector machine,core,0.734,yield
-2022,Elastic net,full,0.725,yield
-2023,Elastic net,full,0.754,yield
+2001,Logistic regression,full,0.873,production
+2002,Support vector machine,full,0.89,production
+2003,Support vector machine,full,0.882,production
+2004,Support vector machine,full,0.868,production
+2005,Logistic regression,full,0.861,production
+2006,Support vector machine,full,0.867,production
+2007,Logistic regression,full,0.882,production
+2008,Logistic regression,full,0.835,production
+2009,"Gradient boosting, monotone",full,0.88,production
+2010,Partial least squares,full,0.865,production
+2011,Gradient boosting,full,0.869,production
+2012,Logistic regression,full,0.866,production
+2013,Logistic regression,full,0.855,production
+2014,Logistic regression,full,0.867,production
+2015,Partial least squares,full,0.858,production
+2016,Logistic regression,full,0.884,production
+2017,Partial least squares,full,0.86,production
+2018,Partial least squares,full,0.861,production
+2019,Logistic regression,full,0.868,production
+2020,Logistic regression,full,0.877,production
+2021,Gradient boosting,full,0.859,production
+2022,Logistic regression,full,0.893,production
+2023,Logistic regression,full,0.868,production
+2001,Partial least squares,full,0.787,yield
+2002,"Gradient boosting, monotone",full,0.755,yield
+2003,Partial least squares,full,0.766,yield
+2004,Support vector machine,full,0.806,yield
+2005,Support vector machine,full,0.781,yield
+2006,Partial least squares,full,0.782,yield
+2007,Partial least squares,full,0.794,yield
+2008,Elastic net,full,0.785,yield
+2009,Logistic regression,full,0.777,yield
+2010,Ridge regression,full,0.797,yield
+2011,Logistic regression,full,0.794,yield
+2012,Logistic regression,full,0.778,yield
+2013,Partial least squares,full,0.788,yield
+2014,"Gradient boosting, monotone",full,0.819,yield
+2015,Partial least squares,full,0.785,yield
+2016,Logistic regression,full,0.791,yield
+2017,Logistic regression,full,0.787,yield
+2018,Logistic regression,full,0.79,yield
+2019,Elastic net,full,0.77,yield
+2020,Partial least squares,full,0.752,yield
+2021,Partial least squares,full,0.778,yield
+2022,Logistic regression,full,0.797,yield
+2023,Partial least squares,full,0.758,yield
