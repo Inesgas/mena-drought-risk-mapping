@@ -1,4 +1,4 @@
 variable,test,held_out_sets,chosen_on_all,rmse_chosen_on_all,rmse_chosen_on_others,same_choice_every_time,wins_by_set
 NDVI,realistic gaps,5,boosted,0.0134,0.0134,True,boosted 5
-GRACE,11-month block,5,hybrid:linear+ssa_climate,1.3526,1.4933,False,mice 2; hybrid:linear+ssa_climate 2; ssa 1
-GRACE,single months,5,hybrid:linear+ssa_climate,0.7957,0.8065,False,hybrid:linear+ar 2; linear 2; hybrid:linear+ssa_climate 1
+GRACE,11-month block,5,hybrid:linear+wb_ssa_mean,1.0591,1.1149,False,hybrid:linear+wb_ssa_mean 3; hybrid:linear+wb_bridge 2
+GRACE,single months,5,hybrid:wb_bridge+wb_ssa_mean,0.7116,0.7124,False,wb_ssa_mean 2; hybrid:wb_bridge+wb_ssa_mean 2; wb_bridge 1

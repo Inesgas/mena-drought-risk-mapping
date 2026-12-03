@@ -62,6 +62,7 @@ NAMES = {
     "boosted": "Boosted trees", "stacked": "Stacked ensemble", "harmonic": "Trend + seasonal cycle",
     "harmonic_climate": "Trend + season + climate", "ssa": "SSA on EOFs", "eof_climate": "EOFs + climate regression",
     "ssa_climate": "EOFs: climate + SSA", "ar": "Autoregressive prediction",
+    "wb_bridge": "Water-balance bridge", "wb_ssa_mean": "Bridge + EOF/SSA average",
 }
 
 
@@ -70,6 +71,7 @@ def label(m, used=None):
         if m == used:
             return "Hybrid used here"
         short = {"linear": "interpolation", "ar": "AR", "ssa_climate": "climate + SSA", "ssa": "SSA",
+                 "wb_bridge": "bridge", "wb_ssa_mean": "bridge/SSA average",
                  "mice": "MICE", "eof_climate": "EOF regression", "boosted": "boosted trees"}
         a, b = m.split(":")[1].split("+")
         return f"Hybrid: {short.get(a, a)} + {short.get(b, b)}"
@@ -108,8 +110,9 @@ def plot():
                  fontsize=14, fontweight="semibold", color=INK)
     fig.text(0.01, -0.04, "Observed values were hidden in the shapes real gaps take (NDVI: winter singles and pairs, "
              "5 repeats; GRACE: whole months across the region, 5 draws and 5 positions of an 11-month block) "
-             "and each method was asked to give them back. Bars: mean; lines: spread across repeats. Hybrid: linear "
-             "interpolation for gaps of one or two months, EOFs with climate regression and SSA for longer ones.",
+             "and each method was asked to give them back. Bars: mean; lines: spread across repeats. Hybrid used here: "
+             "the water-balance bridge for gaps of one or two months, its average with the EOF-climate-SSA "
+             "reconstruction for longer ones.",
              fontsize=8, color=MUTED, ha="left", wrap=True)
     fig.savefig(FIG / "gapfill_benchmark.png", dpi=170, bbox_inches="tight", facecolor="white")
     plt.close(fig)

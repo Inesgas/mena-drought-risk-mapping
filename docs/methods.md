@@ -42,11 +42,10 @@ The screening mattered: it removed a snow-driven false signal on the Iranian pla
 why the results below differ slightly from earlier versions of this repository.
 
 **Missing data.** Two inputs have gaps worth treating. I did not assume a method. I hid values
-that were actually observed, in the shapes real gaps take, and scored eleven methods for NDVI and
-nine for GRACE on how well they gave them back (`scripts/gapfill_benchmark.py`,
+that were actually observed, in the shapes real gaps take, and scored eleven methods for NDVI and twelve for GRACE on how well they gave them back (`scripts/gapfill_benchmark.py`,
 `src/mena_drought/gapfill.py`, `src/mena_drought/imputers.py`). The candidates range from simple
 interpolation to the standard imputers (KNN, MICE, missForest) and the methods built for satellite
-fields: DINEOF, a Whittaker smoother and singular spectrum analysis.
+fields: DINEOF, a Whittaker smoother and singular spectrum analysis. For GRACE I also designed a method of my own, the water-balance bridge described below, because none of the published ones uses the one thing we know about storage: it changes by what rain brings in and evaporation takes out.
 
 ![Gap-filling benchmark](../outputs/figures/gapfill_benchmark.png)
 
@@ -59,32 +58,38 @@ fields: DINEOF, a Whittaker smoother and singular spectrum analysis.
   average nearly three times as much. Stacking DINEOF, Whittaker and KNN under a boosted model did
   not beat the boosted model alone.
 * *GRACE* is missing 43 of 270 months, and a missing month is missing everywhere at once, so
-  methods that borrow from other cells in the same month have nothing to borrow. The best method
-  depends on the length of the gap. For one or two months, linear interpolation is hard to beat
-  (RMSE 0.8 cm, r = 0.99). For an 11-month block like the 2017–18 gap between missions it is the
-  worst (2.8 cm, r = 0.72, about 20 km³ off for a country total). There the best method reduces
-  the storage field to its 30 leading EOFs (99.9% of the variance), predicts each principal
-  component from the same month's rainfall, evapotranspiration and soil moisture with a ridge
-  regression, and fills what the climate does not explain with singular spectrum analysis (1.35
-  cm, r = 0.92, 9 km³ for a country total). The regression alone comes very close (1.37 cm); SSA
-  alone does slightly worse (1.43 cm). Autoregressive prediction of the same components, forward
-  from before the gap and backward from after it, scored best for the mission gap in a recent
-  global comparison (Lecomte et al., 2024); here it gives 1.53 cm, and the trend-plus-seasonal fit
-  2.04 cm. The ledger uses interpolation for short gaps and the EOF-climate-SSA model for long
+  methods that borrow from other cells in the same month have nothing to borrow. The published
+  methods divide by gap length. For one or two months, linear interpolation is hard to beat (RMSE
+  0.81 cm). For an 11-month block like the 2017–18 gap between missions it is the worst (2.8 cm,
+  about 20 km³ off for a country total). The best of them reduces the storage field to its 30
+  leading EOFs, predicts each component from the same month's climate with a ridge regression and
+  fills the remainder with singular spectrum analysis (1.35 cm, 9.0 km³). Autoregressive prediction,
+  best in a recent global comparison (Lecomte et al., 2024), gives 1.53 cm here.
+* *The water-balance bridge.* Storage in a cell can only change through what enters and leaves it.
+  For each cell, I regressed the observed month-to-month change in storage on rainfall minus actual
+  evapotranspiration in that month and the month before, with a constant for net drainage and
+  pumping and a seasonal term for what the flux data miss (irrigation return flows, snowmelt).
+  Across a gap, the predicted changes are added up forward from the last observed month and
+  backward from the next observed one, and the two paths are blended with weights that fall
+  linearly with distance. The fill therefore starts and ends exactly on the observations and
+  follows the water balance in between. It is the most accurate method for single months (0.71
+  cm) and, averaged with the EOF-climate-SSA reconstruction, for the 11-month gap (1.06 cm, 7.4 km³
+  for a country total): 22% less error than the best published method, and better in each of the
+  five gap positions tested. The ledger uses the bridge for short gaps and the average for long
   ones.
 * *Does choosing the winner flatter it?* Each repeat (NDVI) or gap position (GRACE) was held out in
   turn, the method chosen on the others and scored on the one held out. For NDVI the boosted model
-  wins every repeat, so its score stands. For the 11-month GRACE gap the winner changes with the
-  position of the gap (the hybrid twice, MICE twice, SSA once), and choosing without the held-out
-  gap gives 1.49 cm rather than 1.35. The ledger's filling error is scaled up by that ratio; no
-  drought changes from measurable to not measurable (`outputs/tables/gapfill_selection_check.csv`).
+  wins every repeat, so its score stands. For the 11-month GRACE gap, choosing without the held-out
+  gap gives 1.11 cm rather than 1.06, still well below the 1.49 cm the same test gave for the best
+  published method. The ledger's filling error is scaled up by that ratio
+  (`outputs/tables/gapfill_selection_check.csv`).
 
 Every filled value is flagged. The filling error found in the benchmark is added to the ledger's
 uncertainty wherever a drought's low point or baseline falls in a filled month. Filling changes
 little: the same 30 hidden-drought cells pass the test, and most ledger figures move by less than
-3 km³. Iran 2021–23 moves by 6 km³, and Saudi Arabia 2021, already within its uncertainty, by 9.
+3 km³. Iran 2021–23 moves by 9 km³, and Saudi Arabia 2021, already within its uncertainty, by 10.
 It does make three droughts in the mission gap measurable: Morocco 2017–18, Egypt 2018 and Iran
-2018. All three are within their now larger uncertainty, so I do not report them as losses
+2018. All three are within their uncertainty, so I do not report them as losses
 (`outputs/tables/gapfill_effect_on_ledger.csv`).
 
 ## Independent checks
@@ -205,7 +210,7 @@ things have not been done for MENA:
 |---|---|---|---|
 | Testing gap filling | Observed values hidden in the shapes real gaps take, then restored and scored | Standard design for remote-sensing time series (Kandasamy et al., 2013; Moreno-Martínez et al., 2020) and for GRACE (Lecomte et al., 2024) | Gap shapes copied from this record's own cloud and mission gaps, not drawn at random |
 | NDVI gaps | Ten methods compared; boosted trees on neighbours, climate and season chosen | Whittaker smoother (Eilers, 2003; Atzberger and Eilers, 2011), DINEOF (Beckers and Rixen, 2003), KNN (Troyanskaya et al., 2001), MICE (van Buuren and Groothuis-Oudshoorn, 2011), missForest (Stekhoven and Bühlmann, 2012) | The winner is a learned model rather than a smoother; it wins all five repeats |
-| GRACE gaps | Interpolation for one- or two-month gaps; EOFs of the storage field regressed on climate, with SSA on the remainder, for the 11-month mission gap | The families compared by Lecomte et al. (2024): trend plus seasonal fit, SSA (Kondrashov and Ghil, 2006; Yi and Sneeuw, 2021) and autoregressive prediction; climate-driven reconstruction (Humphrey and Gudmundsson, 2019) | Autoregressive prediction, best in the global test of Lecomte et al., scores 1.53 cm here against 1.35 cm: in dry regions storage follows rainfall, so climate drivers add information. Errors are within the 0.9–1.7 cm range they report |
+| GRACE gaps | A water-balance bridge of my own design for short gaps; its average with an EOF-climate-SSA reconstruction for the 11-month mission gap | The families compared by Lecomte et al. (2024): trend plus seasonal fit, SSA (Kondrashov and Ghil, 2006; Yi and Sneeuw, 2021) and autoregressive prediction; climate-driven reconstruction (Humphrey and Gudmundsson, 2019) | The bridge is new. It cuts the 11-month error to 1.06 cm, against 1.35 for the best published method and 1.53 for autoregressive prediction, the best in the global test of Lecomte et al. Errors are at the low end of the 0.9–1.7 cm range they report |
 | Optimism of the winner | Method chosen without the gap it is scored on; ledger error scaled up accordingly | Selection bias in model choice (Cawley and Talbot, 2010) | — |
 | Uncertainty of filled values | Benchmark error carried into the storage ledger's uncertainty | Multiple imputation is the general remedy (Rubin, 1987) | A single fill plus its measured error is used instead, because the error of each method is known directly from the benchmark |
 | Drought indices | VCI (Kogan, 1995) with drought below 0.35; SPEI (Vicente-Serrano et al., 2010) | 0.35 is the VCI threshold used operationally by Kenya's drought authority (Klisch and Atzberger, 2016) | VCI is detrended per cell, because greening and irrigation expansion raise NDVI over time and would otherwise make early years look dry; this is an adaptation of the standard index |

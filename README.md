@@ -4,8 +4,7 @@
 
 In the summer of 2008, Iraq was in the grip of a severe drought. Its rivers ran low, its rain-fed
 wheat in the north failed, and the country drew 26 km³ of water from its soils, aquifers and
-reservoirs, more than twice what the Mosul Dam holds when full. Two years later only 5% of that
-water had come back.
+reservoirs, more than twice what the Mosul Dam holds when full. Two years later barely a tenth of that water had come back.
 
 Almost none of this shows on a standard drought map. Those maps look for brown vegetation, and
 where farms are irrigated, vegetation stays green. The drought is still there; it has simply moved
@@ -27,8 +26,7 @@ region's breadbaskets: the Nile valley and Delta; Khuzestan, the Kerman–Rafsan
 the Zagros valleys and the Caspian lowlands of Iran; Qassim and Al-Jouf in Saudi Arabia; and the
 groundwater-fed farms of Mafraq and Azraq in Jordan.
 
-**2. Every major drought leaves a water debt, and some debts are never repaid.** Iran lost 68 km³
-of stored water in the 2021–23 drought. Morocco has lost 27 km³ since 2019, more than all of its
+**2. Every major drought leaves a water debt, and some debts are never repaid.** Iran lost 65 km³ of stored water in the 2021–23 drought. Morocco has lost 27 km³ since 2019, more than all of its
 dams can hold. Iraq's 2008 loss and Syria's in 2014 barely recovered at all.
 
 **3. The Maghreb is drying faster than anywhere else in the region.** The climatic water balance
@@ -68,12 +66,12 @@ the numbers below are the drought's own cost:
 
 | Drought | Water lost from storage, beyond the long-term decline | Back two years later |
 |---|---|---|
-| Iraq, 2008 | 26 ± 5 km³ | 5% |
-| Syria, 2008–09 | 7 ± 3 km³ | 50% |
-| Syria, 2014 | 11 ± 3 km³ | 7% |
-| Libya, 2021–22 | 13 ± 6 km³ | 92% |
-| Iraq, 2021–22 | 33 ± 5 km³ | too recent to tell |
-| Iran, 2021–23 | 68 ± 9 km³ | too recent to tell |
+| Iraq, 2008 | 26 ± 5 km³ | 11% |
+| Syria, 2008–09 | 7 ± 3 km³ | 56% |
+| Syria, 2014 | 11 ± 3 km³ | none |
+| Libya, 2021–22 | 13 ± 6 km³ | 95% |
+| Iraq, 2021–22 | 32 ± 5 km³ | too recent to tell |
+| Iran, 2021–23 | 65 ± 9 km³ | too recent to tell |
 | Morocco, 2019–24 | 27 ± 3 km³ | drought ongoing |
 | Algeria, 2020–24 | 42 ± 7 km³ | drought ongoing |
 
@@ -134,11 +132,16 @@ Production does.
 (ERA5-Land) replaces the original (Spearman ρ = 0.85). The storage trends agree across the three
 centres that process GRACE data (CSR, GFZ and JPL).
 
-**Missing data.** Satellites miss months: cloudy scenes for vegetation, and an 11-month gap
-between the two GRACE missions in 2017–18. Rather than pick a gap-filling method on faith, I hid
-real observations in the same shapes as the real gaps and asked eleven methods to put them back,
-among them the techniques recommended by the most recent comparison for GRACE (Lecomte et al.,
-2024). The winners were used, every filled value is flagged, and the measured error of each fill
+**Missing data, and a new way to fill it.** Satellites miss months: cloudy scenes for vegetation,
+and an 11-month gap between the two GRACE missions in 2017–18. Rather than pick a gap-filling
+method on faith, I hid real observations in the same shapes as the real gaps and asked each method
+to put them back, among them the techniques recommended by the most recent comparison for GRACE
+(Lecomte et al., 2024). None of the published methods uses the one thing we know for certain about
+stored water: it changes by what rain brings in and evaporation takes out. So I built a method that
+does. The *water-balance bridge* adds up rainfall minus evaporation across the gap, starting from
+the last observed month and arriving exactly on the next one. Averaged with the best published
+reconstruction, it cuts the error over the 11-month gap by 22% (1.06 cm against 1.35), and it wins
+in every gap position tested. Every filled value is flagged, and the measured error of each fill
 is built into the uncertainty ranges in the table above.
 
 ![Gap-filling benchmark](outputs/figures/gapfill_benchmark.png)
