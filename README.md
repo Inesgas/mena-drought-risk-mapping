@@ -3,7 +3,7 @@
 ### Green fields, empty aquifers: what 24 years of satellite data reveal about the water each drought really costs
 
 In the summer of 2008, Iraq was in the grip of a severe drought. Its rivers ran low, its rain-fed
-wheat in the north failed, and the country drew 26 km³ of water out of the ground and its
+wheat in the north failed, and the country drew 26 km³ of water from its soils, aquifers and
 reservoirs, more than twice what the Mosul Dam holds when full. Two years later only 5% of that
 water had come back.
 
@@ -14,8 +14,8 @@ runs dry.
 
 This study goes looking for that hidden drought across the Middle East and North Africa. It
 combines satellite records of rainfall, vegetation and the weight of water stored on land, from
-2001 to 2024, to answer three questions: **where is drought hidden, how much water has each drought
-cost, and can these answers be trusted?**
+2001 to 2024, to answer three questions: **where is drought hidden, how much water has each
+drought cost, and can these answers be trusted?**
 
 ![Where crops stay green through meteorological drought](outputs/figures/hidden_drought_map.png)
 
@@ -35,14 +35,14 @@ dams can hold. Iraq's 2008 loss and Syria's in 2014 barely recovered at all.
 has fallen significantly over 84% of Morocco and 78% of Algeria since 2001. Every year since 2021
 has been a drought year in Morocco, Algeria and Tunisia.
 
-**4. Irrigation is not one thing.** Farming fed by large dams, on the Nile and the Karun, rides out
-local drought. Mesopotamia uses almost as much water beyond its own rainfall, yet it collapses
+**4. Irrigation is not one thing.** Farming fed by large dams, on the Nile and the Karun, rides
+out local drought. Mesopotamia uses almost as much water beyond its own rainfall, yet it collapses
 whenever the upper Tigris and Euphrates run dry. Its protection depends on decisions taken
 upstream.
 
 **5. Vegetation remembers the past year, not the past month.** Across 93% of vegetated land, plant
-condition follows the water balance of the previous 6 to 12 months. Drought bulletins built on one-
-to three-month rainfall deficits are looking at the wrong time scale.
+condition follows the water balance of the previous 6 to 12 months. Drought bulletins built on
+one- to three-month rainfall deficits are looking at the wrong time scale.
 
 ## How the hidden drought was found
 
@@ -52,12 +52,12 @@ when it sits in the upper half of its own historical range (VCI ≥ 0.5; Kogan, 
 land the two rarely coincide: when it is dry, vegetation browns. A place that stays green through
 dry month after dry month must be getting water from somewhere other than the sky.
 
-For every 1° cell in the region, I counted how often that happens and compared it with the regional
-rate, using a binomial test adjusted for the fact that dry months come in runs, with a 10% false
-discovery rate across the whole map. Thirty cells pass. Nine are along the Nile, eleven in Iran's
-irrigated plains and valleys, and the others in Saudi Arabia, Jordan, Libya and Sudan. Five
-Sudanese cells have no irrigation to explain them and are most likely noise at the desert edge, a
-reminder that the test flags candidates, not certainties.
+For every 1° cell in the region, I counted how often that happens and compared it with the
+regional rate, using a binomial test adjusted for the fact that dry months come in runs, with a
+10% false discovery rate across the whole map. Thirty cells pass. Nine are along the Nile, eleven
+in Iran's irrigated plains and valleys, and the others in Saudi Arabia, Jordan, Libya and Sudan.
+Five Sudanese cells have no irrigation to explain them and are most likely noise at the desert
+edge, a reminder that the test flags candidates, not certainties.
 
 ## The water bill
 
@@ -81,9 +81,9 @@ the numbers below are the drought's own cost:
 
 Two patterns stand out. First, the droughts sit on top of a steady decline that is, in places,
 just as serious: Iran loses 18 km³ a year, Saudi Arabia 14, Algeria 7 and Libya 4, drought or no
-drought. Second, recovery is the exception. Libya refilled almost completely after 2022, but
-Iraq after 2008 and Syria after 2014 did not. In those countries, each drought permanently lowered
-the reserve that the next one would draw on.
+drought. Second, recovery is the exception. Libya refilled almost completely after 2022, but Iraq
+after 2008 and Syria after 2014 did not. In those countries, each drought permanently lowered the
+reserve that the next one would draw on.
 
 ## Where the water comes from
 
@@ -91,10 +91,10 @@ the reserve that the next one would draw on.
 
 FAO's WaPOR data show where land evaporates more water than falls on it as rain: 96 cells, with
 the Nile Delta using up to 760 mm a year more than it receives. Laid over the hidden-drought map,
-this reveals two very different kinds of irrigated farming. The Nile and the Karun are fed by large
-dams that buffer them from local drought. Mesopotamia is just as thirsty but has no such buffer:
-when the rivers coming from upstream shrink, its vegetation collapses, as it did in 2008 and again
-in 2021–22.
+this reveals two very different kinds of irrigated farming. The Nile and the Karun are fed by
+large dams that buffer them from local drought. Mesopotamia is just as thirsty but has no such
+buffer: when the rivers coming from upstream shrink, its vegetation collapses, as it did in 2008
+and again in 2021–22.
 
 ## A region drying from the west
 
@@ -110,22 +110,23 @@ are included even where the grid is too coarse to map them.
 
 ![Response time of vegetation to the water balance](outputs/figures/response_time_map.png)
 
-The response-time map explains why short-term rainfall indices mislead. Outside Egypt's irrigated
-valley, vegetation almost everywhere responds to 6 to 12 months of accumulated water balance. A
-wet month after a dry year does little; a dry month after a wet year does little harm.
+The response-time map explains why short-term rainfall indices mislead. Outside the Nile valley
+and parts of Yemen, vegetation almost everywhere responds to 6 to 12 months of accumulated water
+balance. A wet month after a dry year does little; a dry month after a wet year does little harm.
 
 ## Can the results be trusted?
 
 The obvious test for a drought map is whether it matches what happened on the ground. The best
 long record available is national harvests.
 
-**Harvests.** Spring conditions on cropland pick out the years in which wheat and barley production
-fell at least 15% below trend with an AUC of 0.86, where 0.5 is a coin toss and 1 is perfect
-(official FAO figures, 154 country-years, each year predicted by a model that had never seen it).
-It reaches 0.98 in Syria, 0.96 in Algeria, 0.94 in Morocco and 0.90 in Tunisia. One finding
-surprised me. Scored against *yield*, the standard measure, the same signal looks much weaker
-(0.73). In a drought, farmers in the region do not harvest a poor crop; they leave the field to
-the sheep. Yield, measured only on harvested land, never sees those fields. Production does.
+**Harvests.** Spring conditions on cropland pick out the years in which wheat and barley
+production fell at least 15% below trend with an AUC of 0.86, where 0.5 is a coin toss and 1 is
+perfect (official FAO figures, 154 country-years, each year predicted by a model that had never
+seen it). It reaches 0.98 in Syria, 0.96 in Algeria, 0.94 in Morocco and 0.90 in Tunisia. One
+finding surprised me. Scored against *yield*, the standard measure, the same signal looks much
+weaker (0.73). In a drought, many farmers in the region do not harvest a failed crop at all; they
+graze it or abandon it. Yield, measured only on harvested land, never sees those fields.
+Production does.
 
 ![Spring conditions and harvest losses](outputs/figures/validation_harvest.png)
 
@@ -133,20 +134,20 @@ the sheep. Yield, measured only on harvested land, never sees those fields. Prod
 (ERA5-Land) replaces the original (Spearman ρ = 0.85). The storage trends agree across the three
 centres that process GRACE data (CSR, GFZ and JPL).
 
-**Missing data.** Satellites miss months: cloudy scenes for vegetation, and an 11-month gap between
-the two GRACE missions in 2017–18. Rather than pick a gap-filling method on faith, I hid real
-observations in the same shapes as the real gaps and asked eleven methods to put them back, among
-them the techniques recommended by the most recent comparison for GRACE (Lecomte et al., 2024). The
-winners were used, every filled value is flagged, and the measured error of each fill is built
-into the uncertainty ranges in the table above.
+**Missing data.** Satellites miss months: cloudy scenes for vegetation, and an 11-month gap
+between the two GRACE missions in 2017–18. Rather than pick a gap-filling method on faith, I hid
+real observations in the same shapes as the real gaps and asked eleven methods to put them back,
+among them the techniques recommended by the most recent comparison for GRACE (Lecomte et al.,
+2024). The winners were used, every filled value is flagged, and the measured error of each fill
+is built into the uncertainty ranges in the table above.
 
 ![Gap-filling benchmark](outputs/figures/gapfill_benchmark.png)
 
-**What to read with care.** The regional patterns, the trends and the large storage losses are
-robust to every test I ran. Single 1° cells, SPEI values in true desert and the smaller entries in
-the water bill are less certain, and the choice of reference period shifts the ranking of
-individual cells. An independent irrigation map from 2010 does not confirm the hidden-drought
-cells, probably because it predates much of the expansion of desert centre-pivot farming.
+**What to read with care.** The regional patterns, the trends and the large storage losses hold up
+under every test I ran. Single 1° cells, SPEI values in true desert and the smaller entries in the
+water bill are less certain, and the choice of reference period shifts the ranking of individual
+cells. An independent irrigation map from 2010 does not confirm the hidden-drought cells, probably
+because it predates much of the expansion of desert centre-pivot farming.
 
 ## What should change
 
@@ -160,9 +161,9 @@ use in the irrigated zones identified here is best measured and managed now, bef
 spell forces the issue.
 
 **For drought monitoring services.** Greenness alone gives a false all-clear in irrigated areas.
-The thirty hidden-drought places need a water-use or storage indicator beside the vegetation index.
-Bulletins would also match vegetation far better with 6- to 12-month indices than with the 1- to
-3-month indices most use today. And crop losses should be reported as production, not yield.
+The thirty hidden-drought places need a water-use or storage indicator beside the vegetation
+index. Bulletins would also match vegetation far better with 6- to 12-month indices than with the
+1- to 3-month indices most use today. And crop losses should be reported as production, not yield.
 
 **For humanitarian and development partners.** Spring vegetation and water balance are reliable
 early signals of harvest failure for rain-fed farmers in the Maghreb, Syria and northern Iraq, and
@@ -176,8 +177,8 @@ harvests, so triggers need to be built on water supply instead.
 * **Sharper eyes for small countries.** Sentinel-2 and WaPOR at 100 m or finer would resolve
   Palestine, Lebanon, Jordan and the Gulf states, which a 1° grid cannot.
 * **A current irrigation map** to confirm or reject each hidden-drought cell.
-* **Provincial harvest data**, so that the harvest test moves from countries to the scale at
-  which aid is targeted.
+* **Provincial harvest data**, so that the harvest test moves from countries to the scale at which
+  aid is targeted.
 * **A living product.** Every step can be rerun as new satellite data arrive each month, turning
   this study into a regional monitoring service.
 
@@ -190,8 +191,8 @@ limits, and how each choice compares with the published literature are in
 [docs/methods.md](docs/methods.md).
 
 The companion study,
-[mena-drought-early-warning](https://github.com/Inesgas/mena-drought-early-warning), turns the same
-data into forecasts one to six months ahead.
+[mena-drought-early-warning](https://github.com/Inesgas/mena-drought-early-warning), turns the
+same data into forecasts one to six months ahead.
 
 ## References
 
