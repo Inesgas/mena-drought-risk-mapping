@@ -252,7 +252,7 @@ def harvest_losses(df):
     ax.scatter(pv["production"], yy, color="#1f6f8b", s=60, label="production loss", zorder=3)
     ax.axvline(0.5, color="#c9c3b8", lw=0.8, ls=(0, (3, 3)))
     ax.set_yticks(yy); ax.set_yticklabels(pv.index)
-    ax.set_xlim(0.3, 1.02)
+    ax.set_xlim(0.1, 1.02)
     a = res.set_index(["target", "inputs"]).auc
     ax.set_title("Spring conditions and harvest losses", loc="left", fontsize=12)
     ax.set_xlabel("ROC AUC, each year left out (0.5 = no better than chance)", color=INK)
