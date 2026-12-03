@@ -17,7 +17,7 @@ from sklearn.metrics import roc_auc_score
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from mena_drought import hidden_drought as hd  # noqa: E402
-from mena_drought import gapfill, indices, ledger, quality  # noqa: E402
+from mena_drought import gapfill, indices, ledger  # noqa: E402
 
 DATA, VAL, TAB, FIG = ROOT / "data", ROOT / "data" / "validation", ROOT / "outputs" / "tables", ROOT / "outputs" / "figures"
 FAO_NAMES = {"Iran (Islamic Republic of)": "Iran", "Syrian Arab Republic": "Syria"}

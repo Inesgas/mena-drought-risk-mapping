@@ -80,7 +80,6 @@ def plot(t=None, yr=None):
             k = rows.index(last) + 1
             if k < n:
                 ax.axhline(k, color="white", lw=4)
-            first = 0 if label == "Maghreb" else None
     # region labels at the left margin
     start = 0
     for label, last in GROUPS:

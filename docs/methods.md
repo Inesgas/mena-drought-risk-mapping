@@ -159,7 +159,9 @@ years gives 0.82, below the plain ridge regression, because the winner changes f
 four each, others in the rest). Gradient boosting and the random forest do worst, especially on
 yield losses. With about 200 country-years the information is in the inputs and in the choice of
 target, not in the algorithm, so the check keeps the ridge regression
-(`outputs/tables/validation_harvest_models.csv`).
+(`outputs/tables/validation_harvest_models.csv`). The fuller input set is ahead in every family,
+which suggests the longer drought indices carry real information, but it was not fixed in advance,
+so the headline figure stays with the three inputs chosen before the comparison.
 
 ![Ten model families](../outputs/figures/validation_harvest_models.png)
 

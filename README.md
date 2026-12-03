@@ -54,8 +54,8 @@ For every 1° cell in the region, I counted how often that happens and compared 
 regional rate, using a binomial test adjusted for the fact that dry months come in runs, with a
 10% false discovery rate across the whole map. Thirty cells pass. Nine are along the Nile, eleven
 in Iran's irrigated plains and valleys, and the others in Saudi Arabia, Jordan, Libya and Sudan.
-Five Sudanese cells have no irrigation to explain them and are most likely noise at the desert
-edge, a reminder that the test flags candidates, not certainties.
+Five Sudanese cells have no irrigation to explain them and are most likely noise in the vegetation
+record, a reminder that the test flags candidates, not certainties.
 
 ## The water bill
 
@@ -87,7 +87,7 @@ reserve that the next one would draw on.
 
 ![Water used beyond local rainfall](outputs/figures/et_beyond_rain_map.png)
 
-FAO's WaPOR data show where land evaporates more water than falls on it as rain: 96 cells, with
+FAO's WaPOR data show where land evaporates more water than falls on it as rain: 96 vegetated cells, with
 the Nile Delta using up to 760 mm a year more than it receives. Laid over the hidden-drought map,
 this reveals two very different kinds of irrigated farming. The Nile and the Karun are fed by
 large dams that buffer them from local drought. Mesopotamia is just as thirsty but has no such
@@ -118,16 +118,15 @@ The obvious test for a drought map is whether it matches what happened on the gr
 long record available is national harvests.
 
 **Harvests.** Spring conditions on cropland pick out the years in which wheat and barley
-production fell at least 15% below trend with an AUC of 0.86, where 0.5 is a coin toss and 1 is
-perfect (official FAO figures, 154 country-years, each year predicted by a model that had never
-seen it). USDA estimates, which agree closely with FAO where both exist and also cover Libya,
-Lebanon and the years Iraq did not report, give 0.84 across nine countries and 207 country-years:
-0.99 in Iraq, 0.97 in Syria, 0.94 in Morocco, 0.93 in Algeria and 0.88 in Tunisia. Jordan and
-Lebanon, each with a single cropland cell at this resolution, stay near chance. One
-finding surprised me. Scored against *yield*, the standard measure, the same signal looks much
-weaker (0.73). In a drought, many farmers in the region do not harvest a failed crop at all; they
-graze it or abandon it. Yield, measured only on harvested land, never sees those fields.
-Production does.
+production fell at least 15% below trend with an AUC of 0.84, where 0.5 is a coin toss and 1 is
+perfect (USDA estimates for nine countries, 207 country-years, each year predicted by a model that
+had never seen it): 0.99 in Iraq, 0.97 in Syria, 0.94 in Morocco, 0.93 in Algeria and 0.88 in
+Tunisia. The official FAO figures, which agree closely with the USDA where both exist, give 0.86
+on the 154 country-years they cover. Jordan and Lebanon, each with a single cropland cell at this
+resolution, cannot be resolved. One finding surprised me. Scored against *yield*, the standard
+measure, the same signal looks much weaker (0.76). In a drought, many farmers in the region do not
+harvest a failed crop at all; they graze it or abandon it. Yield, measured only on harvested land,
+never sees those fields. Production does.
 
 ![Spring conditions and harvest losses](outputs/figures/validation_harvest.png)
 
