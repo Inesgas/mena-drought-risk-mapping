@@ -213,7 +213,9 @@ cropland the map marks as irrigated (ρ = 0.04). The water used beyond rainfall 
 (ρ = 0.13; median irrigated share 13% in the top third of cells against 2% in the bottom third).
 The map is a single year at 1 km, and it is known to miss centre-pivot fields in the
 desert and small groundwater-irrigated plots, which is where the strongest signals are. So for now
-the hidden-drought cells are supported by place names and by yields, not by this map. An
+the hidden-drought cells are supported by place names, by yields and, for about half of them, by
+water use beyond rainfall, not by this map. WaPOR covers 2018–2024 only, so an area irrigated in
+the early 2000s and abandoned since would be classed by its recent water use. An
 irrigation map that tracks change through time (for example from Landsat) would be the proper
 test.
 
@@ -270,21 +272,27 @@ reproducible analysis, not a peer-reviewed dataset; cite it as such.
 The pieces are established. SPEI, VCI and GRACE drought indices all have large literatures. GRACE
 depletion in the region has been measured before: Voss et al. (2013) for the Tigris–Euphrates,
 Joodaki et al. (2014) for the Middle East, Ouatiki et al. (2022) for Morocco. Post-drought
-recovery has been tracked in California's Central Valley (Alam et al., 2021). To my knowledge, two
+recovery has been tracked in California's Central Valley (Alam et al., 2021). To my knowledge, four
 things have not been done for MENA:
 
 * an event-by-event ledger of the storage each country drew down during each drought, separated
   from the background decline, with recovery measured two years later;
-* a regional map of where vegetation stays green through drought, read together with where water
-  use exceeds rainfall. Together the two layers separate groundwater-buffered agriculture from
-  river-fed agriculture that inherits drought from upstream.
+* a low point measured so that noise does not inflate it: the lowest three-month average, with the
+  remaining bias estimated by simulation and removed, which shrank the largest losses by about a
+  third;
+* a physically based fill for the GRACE mission gap, the water-balance bridge, benchmarked against
+  the published methods on this region's own gaps;
+* a regional map of where vegetation stays green through drought, tested for significance and read
+  together with where water use exceeds rainfall. Together the two layers separate irrigation from
+  humid land and springs, and groundwater-buffered agriculture from river-fed agriculture that
+  inherits drought from upstream.
 
 ## How each choice stands against the literature
 
 | Step | What is done here | Basis in the literature | Where it departs, and why |
 |---|---|---|---|
 | Testing gap filling | Observed values hidden in the shapes real gaps take, then restored and scored | Standard design for remote-sensing time series (Kandasamy et al., 2013; Moreno-Martínez et al., 2020) and for GRACE (Lecomte et al., 2024) | Gap shapes copied from this record's own cloud and mission gaps, not drawn at random |
-| NDVI gaps | Ten methods compared; boosted trees on neighbours, climate and season chosen | Whittaker smoother (Eilers, 2003; Atzberger and Eilers, 2011), DINEOF (Beckers and Rixen, 2003), KNN (Troyanskaya et al., 2001), MICE (van Buuren and Groothuis-Oudshoorn, 2011), missForest (Stekhoven and Bühlmann, 2012) | The winner is a learned model rather than a smoother; it wins all five repeats |
+| NDVI gaps | Eleven methods compared; boosted trees on neighbours, climate and season chosen | Whittaker smoother (Eilers, 2003; Atzberger and Eilers, 2011), DINEOF (Beckers and Rixen, 2003), KNN (Troyanskaya et al., 2001), MICE (van Buuren and Groothuis-Oudshoorn, 2011), missForest (Stekhoven and Bühlmann, 2012) | The winner is a learned model rather than a smoother; it and its stacked version share the wins across the five repeats |
 | GRACE gaps | A water-balance bridge of my own design for short gaps; its average with an EOF-climate-SSA reconstruction for the 11-month mission gap | The families compared by Lecomte et al. (2024): trend plus seasonal fit, SSA (Kondrashov and Ghil, 2006; Yi and Sneeuw, 2021) and autoregressive prediction; climate-driven reconstruction (Humphrey and Gudmundsson, 2019) | The bridge is new. It cuts the 11-month error to 1.06 cm, against 1.35 for the best published method and 1.53 for autoregressive prediction, the best in the global test of Lecomte et al. Errors are at the low end of the 0.9–1.7 cm range they report |
 | Optimism of the winner | Method chosen without the gap it is scored on; ledger error scaled up accordingly | Selection bias in model choice (Cawley and Talbot, 2010) | — |
 | Uncertainty of filled values | Benchmark error carried into the storage ledger's uncertainty | Multiple imputation is the general remedy (Rubin, 1987) | A single fill plus its measured error is used instead, because the error of each method is known directly from the benchmark |
@@ -299,7 +307,9 @@ things have not been done for MENA:
 * **The vegetation drought index uses 2001–2020 as its reference.** It also removes each cell's
   linear NDVI trend, because large parts of the region greened over the period (irrigation
   expansion, CO₂, wetter recent years in the south). Without that, early years read as drought and
-  recent years as normal. The price is that slow, real degradation is partly removed as well.
+  recent years as normal. The price is that slow, real degradation is partly removed as well, and
+  that the trend fitted on 2001–2020 is extended over 2021–2024; the companion forecasting
+  repository shows that holding such a baseline fixed makes recent drought somewhat rarer.
 * **VCI responds to any loss of vegetation.** In Syria after 2012, low values also reflect
   farmland abandoned during the conflict, not only drought.
 * **GRACE mascons are about 3° across.** Country totals are meaningful; single cells are not, and
@@ -363,6 +373,9 @@ notebooks/02_validation_export.ipynb
 * Alam, S., Gebremichael, M., Ban, Z., Scanlon, B. R., Senay, G., Lettenmaier, D. P. (2021).
   Post-drought groundwater storage recovery in California's Central Valley. *Water Resources
   Research*, 57. https://doi.org/10.1029/2021WR030352
+* Abatzoglou, J. T., Dobrowski, S. Z., Parks, S. A., Hegewisch, K. C. (2018). TerraClimate, a
+  high-resolution global dataset of monthly climate and climatic water balance from 1958–2015.
+  *Scientific Data*, 5, 170191.
 * Atzberger, C., Eilers, P. H. C. (2011). A time series for monitoring vegetation activity and
   phenology at 10-daily time steps covering large parts of South America. *International Journal
   of Digital Earth*, 4(5), 365–386.
