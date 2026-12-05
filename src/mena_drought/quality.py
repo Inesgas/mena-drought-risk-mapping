@@ -61,6 +61,19 @@ def load_grid(data_dir) -> tuple[pd.DataFrame, dict]:
     data_dir = Path(data_dir)
     grid = pd.read_parquet(data_dir / "mena_monthly_grid_2001_2024.parquet")
     qa_path = data_dir / "mena_ndvi_qa_2001_2024.parquet"
-    if not qa_path.exists():
-        return grid, {"note": "QA export missing; raw NDVI used"}
-    return apply_qa(grid, pd.read_parquet(qa_path))
+    if qa_path.exists():
+        grid, log = apply_qa(grid, pd.read_parquet(qa_path))
+    else:
+        log = {"note": "QA export missing; raw NDVI used"}
+    # rainfall and reference evapotranspiration for the rest of the land (deserts, mountains), so
+    # that the climatic water balance and the storage totals cover whole countries
+    land = data_dir / "mena_land_climate_2001_2024.parquet"
+    if land.exists():
+        lc = pd.read_parquet(land)
+        lc["date"] = pd.to_datetime(lc.date)
+        lc = lc[~lc.cell_id.isin(set(grid.cell_id))]
+        grid = pd.concat([grid, lc], ignore_index=True)
+        log["land_climate_cells"] = int(lc.cell_id.nunique())
+    num = grid.select_dtypes("float64").columns
+    grid[num] = grid[num].astype("float32")
+    return grid, log

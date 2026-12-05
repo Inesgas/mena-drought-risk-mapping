@@ -1,9 +1,9 @@
 check,value
-"monthly SPEI-12, CHIRPS+TerraClimate vs ERA5-Land (Spearman, all cell-months)",0.47
-"same, vegetated cells only",0.69
-"12-month rainfall anomaly, CHIRPS vs ERA5-Land (Spearman, all cell-months)",0.56
-"SPEI-12 trend sign agreement, vegetated cells",0.78
-"SPEI-12 trend per cell, sign agreement",0.71
-SPEI-12 trend per cell (Spearman),0.42
-"green-through-drought share, ERA5-Land dry months vs main (Spearman)",0.85
-top-30 hidden-drought cells shared,21.0
+"monthly SPEI-12, CHIRPS+TerraClimate vs ERA5-Land (Spearman, all cell-months)",0.65
+"same, vegetated cells only",0.67
+"12-month rainfall anomaly, CHIRPS vs ERA5-Land (Spearman, all cell-months)",0.61
+"SPEI-12 trend sign agreement, vegetated cells",0.79
+"SPEI-12 trend per cell, sign agreement",0.78
+SPEI-12 trend per cell (Spearman),0.41
+"green-through-drought share, ERA5-Land dry months vs main (Spearman)",0.8
+top-30 hidden-drought cells shared,13.0

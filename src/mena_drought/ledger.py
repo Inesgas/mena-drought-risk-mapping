@@ -1,13 +1,13 @@
 """Drought water ledger: how much water storage each country drew down during each drought, and how much came back.
 
-GRACE/GRACE-FO mascons are ~3 degrees, so a country total is far more reliable than a single 1-degree cell.
+GRACE/GRACE-FO mascons are ~3 degrees, so a country total is far more reliable than a single grid cell.
 Storage is converted from equivalent water height to volume using each cell's land area.
 """
 import numpy as np, pandas as pd
 
-KM_PER_DEG = 111.32
+from .grid import area_km2 as _area, step as _step
 
-MIN_CELLS = 10  # GRACE mascons are ~3 degrees; smaller countries are below the satellite's footprint
+MIN_SQ_DEG = 10  # GRACE mascons are ~3 degrees; countries smaller than this are below the satellite's footprint
 
 
 def country_storage(grace: pd.DataFrame, cells: pd.DataFrame) -> pd.DataFrame:
@@ -20,10 +20,10 @@ def country_storage(grace: pd.DataFrame, cells: pd.DataFrame) -> pd.DataFrame:
     g = g.groupby(["cell_id", "month"], as_index=False).agg(tws_cm=("tws_cm", "mean"), tws_filled=("tws_filled", "max"))
     c = cells.set_index("cell_id")
     g = g[g.cell_id.isin(c.index)]
-    area_km2 = (KM_PER_DEG ** 2) * np.cos(np.radians(c.lat)) * c.land_frac
+    area_km2 = _area(c)
     g["km3"] = g.tws_cm / 1e5 * g.cell_id.map(area_km2)  # cm -> km, times km2
-    big = c.country.value_counts()
-    big = set(big[big >= MIN_CELLS].index)
+    big = c.country.value_counts() * _step(c) ** 2
+    big = set(big[big >= MIN_SQ_DEG].index)
     g = g[g.cell_id.map(c.country).isin(big)]
     s = (g.assign(country=g.cell_id.map(c.country)).groupby(["country", "month"])
          .agg(km3=("km3", "sum"), filled=("tws_filled", "max")).reset_index())

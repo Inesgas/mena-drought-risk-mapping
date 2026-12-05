@@ -1,7 +1,7 @@
 target,inputs,country_years,loss_years,auc,spearman
-production,"VCI (detrended), Feb-Apr",207,49,0.796,0.58
-production,VCI + SPEI-6 + soil moisture,207,49,0.842,0.61
-yield,"VCI (detrended), Feb-Apr",207,39,0.757,0.45
-yield,VCI + SPEI-6 + soil moisture,207,39,0.759,0.46
-production,"VCI + SPEI-6 + soil moisture, FAOSTAT official",154,46,0.858,0.73
-yield,"VCI + SPEI-6 + soil moisture, FAOSTAT official",153,39,0.732,0.53
+production,"VCI (detrended), Feb-Apr",207,49,0.809,0.61
+production,VCI + SPEI-6 + soil moisture,207,49,0.845,0.62
+yield,"VCI (detrended), Feb-Apr",207,39,0.773,0.47
+yield,VCI + SPEI-6 + soil moisture,207,39,0.768,0.47
+production,"VCI + SPEI-6 + soil moisture, FAOSTAT official",154,46,0.846,0.71
+yield,"VCI + SPEI-6 + soil moisture, FAOSTAT official",153,39,0.742,0.54

@@ -3,8 +3,9 @@
 ### Green fields, empty aquifers: what 24 years of satellite data reveal about the water each drought really costs
 
 In the summer of 2008, Iraq was in the grip of a severe drought. Its rivers ran low, its rain-fed
-wheat in the north failed, and the country drew 26 km³ of water from its soils, aquifers and
-reservoirs, more than twice what the Mosul Dam holds when full. Two years later barely a tenth of that water had come back.
+wheat in the north failed, and the country drew 19 km³ of water from its soils, aquifers and
+reservoirs, nearly twice what the Mosul Dam holds when full. Two years later none of that water had
+come back.
 
 Almost none of this shows on a standard drought map. Those maps look for brown vegetation, and
 where farms are irrigated, vegetation stays green. The drought is still there; it has simply moved
@@ -13,24 +14,26 @@ runs dry.
 
 This study goes looking for that hidden drought across the Middle East and North Africa. It
 combines satellite records of rainfall, vegetation and the weight of water stored on land, from
-2001 to 2024, to answer three questions: **where is drought hidden, how much water has each
+2001 to 2024, on a grid of 0.25° cells (about 25 km across), to answer three questions: **where is drought hidden, how much water has each
 drought cost, and can these answers be trusted?**
 
 ![Where crops stay green through meteorological drought](outputs/figures/hidden_drought_map.png)
 
 ## Five things the satellites show
 
-**1. Thirty places stay green when they should be dry.** Across the region, a handful of places
-stay green through drought far more often than chance can explain. They read like a list of the
-region's breadbaskets: the Nile valley and Delta; Khuzestan, the Kerman–Rafsanjan pistachio belt,
-the Zagros valleys and the Caspian lowlands of Iran; Qassim and Al-Jouf in Saudi Arabia; and the
-groundwater-fed farms of Mafraq and Azraq in Jordan.
+**1. Close to 400 places stay green when they should be dry.** Across the region, 378 cells stay
+green through drought far more often than chance can explain. They read like a list of the
+region's breadbaskets: the Nile valley and Delta; the Caspian lowlands, the Tehran–Qazvin plain,
+the Kerman–Rafsanjan pistachio belt, the Zagros valleys and Khuzestan in Iran; Qassim, Ha'il,
+Tabuk and the Al-Ahsa oasis in Saudi Arabia; the Hauran and the Damascus Ghouta in Syria; and the
+Gezira scheme in Sudan.
 
-**2. Every major drought leaves a water debt, and some debts are never repaid.** Iran lost 65 km³ of stored water in the 2021–23 drought. Morocco has lost 27 km³ since 2019, more than all of its
-dams can hold. Iraq's 2008 loss and Syria's in 2014 barely recovered at all.
+**2. Every major drought leaves a water debt, and some debts are never repaid.** Iran lost 66 km³ of
+stored water in the 2021–23 drought. Morocco has lost 28 km³ since 2019, more than all of its dams
+can hold. Iraq's 2008 loss never came back, and Syria's in 2014 barely did.
 
 **3. The Maghreb is drying faster than anywhere else in the region.** The climatic water balance
-has fallen significantly over 84% of Morocco and 78% of Algeria since 2001. Every year since 2021
+has fallen significantly over 79% of Morocco's vegetated land and 85% of Algeria's since 2001. Every year since 2021
 has been a drought year in Morocco, Algeria and Tunisia.
 
 **4. Irrigation is not one thing.** Farming fed by large dams, on the Nile and the Karun, rides
@@ -38,7 +41,7 @@ out local drought. Mesopotamia uses almost as much water beyond its own rainfall
 whenever the upper Tigris and Euphrates run dry. Its protection depends on decisions taken
 upstream.
 
-**5. Vegetation remembers the past year, not the past month.** Across 93% of vegetated land, plant
+**5. Vegetation remembers the past year, not the past month.** Across 89% of vegetated land, plant
 condition follows the water balance of the previous 6 to 12 months. Drought bulletins built on
 one- to three-month rainfall deficits are looking at the wrong time scale.
 
@@ -50,12 +53,15 @@ when it sits in the upper half of its own historical range (VCI ≥ 0.5; Kogan, 
 land the two rarely coincide: when it is dry, vegetation browns. A place that stays green through
 dry month after dry month must be getting water from somewhere other than the sky.
 
-For every 1° cell in the region, I counted how often that happens and compared it with the
-regional rate, using a binomial test adjusted for the fact that dry months come in runs, with a
-10% false discovery rate across the whole map. Thirty cells pass. Nine are along the Nile, eleven
-in Iran's irrigated plains and valleys, and the others in Saudi Arabia, Jordan, Libya and Sudan.
-Five Sudanese cells have no irrigation to explain them and are most likely noise in the vegetation
-record, a reminder that the test flags candidates, not certainties.
+For each of the 4,189 vegetated 0.25° cells in the region, I counted how often that happens and
+compared it with the regional rate, using a binomial test adjusted for the fact that dry months
+come in runs, with a 10% false discovery rate across the whole map. 378 cells pass. 150 are in
+Iran and 91 along the Nile; the rest are spread over Sudan, Saudi Arabia, Syria, Iraq, Libya,
+Jordan, Palestine and the Maghreb. Not all of them are farms. The 11 Libyan cells cover the Jabal
+al-Akhdar, an upland of forest and springs that holds its greenness on groundwater, not
+irrigation. About two dozen Sudanese cells on the Darfur–Kordofan border have no irrigation to
+explain them and are most likely noise in the vegetation record, a reminder that the test flags
+candidates, not certainties.
 
 ## The water bill
 
@@ -66,29 +72,32 @@ the numbers below are the drought's own cost:
 
 | Drought | Water lost from storage, beyond the long-term decline | Back two years later |
 |---|---|---|
-| Iraq, 2008 | 26 ± 5 km³ | 11% |
-| Syria, 2008–09 | 7 ± 3 km³ | 56% |
-| Syria, 2014 | 11 ± 3 km³ | none |
-| Libya, 2021–22 | 13 ± 6 km³ | 95% |
-| Iraq, 2021–22 | 32 ± 5 km³ | too recent to tell |
-| Iran, 2021–23 | 65 ± 9 km³ | too recent to tell |
-| Morocco, 2019–24 | 27 ± 3 km³ | drought ongoing |
+| Iraq, 2008 | 19 ± 5 km³ | none |
+| Syria, 2008–09 | 8 ± 3 km³ | 55% |
+| Syria, 2014 | 11 ± 3 km³ | 13% |
+| Libya, 2021–22 | 13 ± 6 km³ | 94% |
+| Syria, 2021–22 | 16 ± 3 km³ | 29% |
+| Iraq, 2021–22 | 22 ± 5 km³ | too recent to tell |
+| Iran, 2021–23 | 66 ± 9 km³ | too recent to tell |
+| Morocco, 2019–24 | 28 ± 3 km³ | drought ongoing |
 | Algeria, 2020–24 | 42 ± 7 km³ | drought ongoing |
 
 ![Storage and droughts](outputs/figures/storage_and_droughts.png)
 
 Two patterns stand out. First, the droughts sit on top of a steady decline that is, in places,
-just as serious: Iran loses 18 km³ a year, Saudi Arabia 14, Algeria 7 and Libya 4, drought or no
+just as serious: Iran loses 19 km³ a year, Saudi Arabia 14, Algeria 7 and Libya 4, drought or no
 drought. Second, recovery is the exception. Libya refilled almost completely after 2022, but Iraq
-after 2008 and Syria after 2014 did not. In those countries, each drought permanently lowered the
+after 2008 and Syria after 2014 and 2021–22 did not. In those countries, each drought permanently lowered the
 reserve that the next one would draw on.
 
 ## Where the water comes from
 
 ![Water used beyond local rainfall](outputs/figures/et_beyond_rain_map.png)
 
-FAO's WaPOR data show where land evaporates more water than falls on it as rain: 96 vegetated cells, with
-the Nile Delta using up to 760 mm a year more than it receives. Laid over the hidden-drought map,
+FAO's WaPOR data show where land evaporates more water than falls on it as rain: a third of the
+vegetated cells, and 721 of them by more than 100 mm a year. The Nile Delta uses a typical 840 mm
+a year more than it receives; the Mesopotamian Marshes, open water under a desert sun, up to
+1,900 mm. Laid over the hidden-drought map,
 this reveals two very different kinds of irrigated farming. The Nile and the Karun are fed by
 large dams that buffer them from local drought. Mesopotamia is just as thirsty but has no such
 buffer: when the rivers coming from upstream shrink, its vegetation collapses, as it did in 2008
@@ -98,11 +107,11 @@ and again in 2021–22.
 
 ![Change in the climatic water balance](outputs/figures/spei_trend_map.png)
 
-Between 2001 and 2024, the annual water balance fell significantly across 35% of vegetated land,
+Between 2001 and 2024, the annual water balance fell significantly across 37% of vegetated land,
 and the losses cluster exactly where farming depends on rain. Morocco, Algeria, Tunisia and Syria
 are the only countries with a significant national drying trend. National series cover every Arab
-League member, Western Sahara and Iran, so small countries such as Palestine, Qatar and Bahrain
-are included even where the grid is too coarse to map them.
+League member, Western Sahara and Iran, so small countries such as Qatar and Bahrain, which have
+almost no vegetated cells, are included alongside Palestine and Lebanon.
 
 ![Drought by country](outputs/figures/country_spei_all.png)
 
@@ -118,20 +127,20 @@ The obvious test for a drought map is whether it matches what happened on the gr
 long record available is national harvests.
 
 **Harvests.** Spring conditions on cropland pick out the years in which wheat and barley
-production fell at least 15% below trend with an AUC of 0.84, where 0.5 is a coin toss and 1 is
+production fell at least 15% below trend with an AUC of 0.85, where 0.5 is a coin toss and 1 is
 perfect (USDA estimates for nine countries, 207 country-years, each year predicted by a model that
-had never seen it): 0.99 in Iraq, 0.97 in Syria, 0.94 in Morocco, 0.93 in Algeria and 0.88 in
-Tunisia. The official FAO figures, which agree closely with the USDA where both exist, give 0.86
-on the 154 country-years they cover. Jordan and Lebanon, each with a single cropland cell at this
-resolution, cannot be resolved. One finding surprised me. Scored against *yield*, the standard
-measure, the same signal looks much weaker (0.76). In a drought, many farmers in the region do not
+had never seen it): 0.98 in Syria, 0.97 in Iraq, 0.94 in Morocco, 0.93 in Algeria and 0.87 in
+Tunisia. The official FAO figures, which agree closely with the USDA where both exist, give 0.85
+on the 154 country-years they cover. Jordan remains out of reach (0.60): its rain-fed barley is
+scattered over nine small cropland cells and its losses are erratic. One finding surprised me.
+Scored against *yield*, the standard measure, the same signal looks much weaker (0.77). In a drought, many farmers in the region do not
 harvest a failed crop at all; they graze it or abandon it. Yield, measured only on harvested land,
 never sees those fields. Production does.
 
 ![Spring conditions and harvest losses](outputs/figures/validation_harvest.png)
 
 **Independent data.** The hidden-drought ranking holds when an entirely different climate dataset
-(ERA5-Land) replaces the original (Spearman ρ = 0.85). The storage trends agree across the three
+(ERA5-Land) replaces the original (Spearman ρ = 0.80). The storage trends agree across the three
 centres that process GRACE data (CSR, GFZ and JPL).
 
 **Missing data, and a new way to fill it.** Satellites miss months: cloudy scenes for vegetation,
@@ -149,10 +158,12 @@ is built into the uncertainty ranges in the table above.
 ![Gap-filling benchmark](outputs/figures/gapfill_benchmark.png)
 
 **What to read with care.** The regional patterns, the trends and the large storage losses hold up
-under every test I ran. Single 1° cells, SPEI values in true desert and the smaller entries in the
+under every test I ran. Single cells, SPEI values in true desert and the smaller entries in the
 water bill are less certain, and the choice of reference period shifts the ranking of individual
-cells. An independent irrigation map from 2010 does not confirm the hidden-drought cells, probably
-because it predates much of the expansion of desert centre-pivot farming.
+cells. Water storage comes from satellites that see about 3° at a time, so it is measured for
+countries, never for single cells. An independent irrigation map from 2010 does not confirm the
+hidden-drought cells, probably because it predates much of the expansion of desert centre-pivot
+farming.
 
 ## What should change
 
@@ -166,7 +177,7 @@ use in the irrigated zones identified here is best measured and managed now, bef
 spell forces the issue.
 
 **For drought monitoring services.** Greenness alone gives a false all-clear in irrigated areas.
-The thirty hidden-drought places need a water-use or storage indicator beside the vegetation
+The hidden-drought places need a water-use or storage indicator beside the vegetation
 index. Bulletins would also match vegetation far better with 6- to 12-month indices than with the
 1- to 3-month indices most use today. And crop losses should be reported as production, not yield.
 
@@ -179,8 +190,9 @@ harvests, so triggers need to be built on water supply instead.
 
 * **Ground truth for the water bill.** Well levels and reservoir records from national agencies,
   starting with Morocco, Jordan and Iraq, would test the storage losses directly.
-* **Sharper eyes for small countries.** Sentinel-2 and WaPOR at 100 m or finer would resolve
-  Palestine, Lebanon, Jordan and the Gulf states, which a 1° grid cannot.
+* **Sharper eyes for small countries.** The 0.25° grid now maps Palestine, Lebanon and Jordan
+  cell by cell; Sentinel-2 and WaPOR at 100 m or finer would resolve single irrigation schemes
+  and the Gulf states.
 * **A current irrigation map** to confirm or reject each hidden-drought cell.
 * **Provincial harvest data**, so that the harvest test moves from countries to the scale at which
   aid is targeted.
@@ -191,7 +203,8 @@ harvests, so triggers need to be built on water supply instead.
 
 Built in Google Earth Engine from MODIS, CHIRPS, TerraClimate, GRACE/GRACE-FO (JPL mascons) and
 FAO WaPOR v3, with ERA5-Land, GFSAD, FAOSTAT and USDA used for validation; map outlines from Natural
-Earth. All inputs, code and outputs are in this repository. The full methods, every check, the
+Earth. Everything is computed on a 0.25° grid; the earlier 1° inputs are kept in `data/grid_1deg/`
+for comparison. All inputs, code and outputs are in this repository. The full methods, every check, the
 limits, and how each choice compares with the published literature are in
 [docs/methods.md](docs/methods.md).
 

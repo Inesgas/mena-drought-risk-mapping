@@ -1,4 +1,4 @@
 variable,use,method,rmse
-ndvi,monitoring (risk-mapping),boosted,0.0134301899873041
-ndvi,forecasting (same month or earlier only),neighbours,0.0189275681972503
-grace,all,hybrid:wb_bridge+wb_ssa_mean,0.8853663732006678
+ndvi,monitoring (risk-mapping),boosted,0.014430752131768166
+ndvi,forecasting (same month or earlier only),neighbours,0.01841069757938385
+grace,all,hybrid:wb_bridge+wb_ssa_mean,0.8855

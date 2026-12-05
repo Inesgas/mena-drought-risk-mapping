@@ -1,18 +1,32 @@
 test,method,country,rmse_km3
-11-month block,boosted,Algeria,10.94
-11-month block,boosted,Egypt,4.85
-11-month block,boosted,Iran,26.91
-11-month block,boosted,Iraq,17.1
-11-month block,boosted,Libya,7.35
+11-month block,ar,Algeria,11.51
+11-month block,ar,Egypt,5.11
+11-month block,ar,Iran,30.3
+11-month block,ar,Iraq,11.44
+11-month block,ar,Libya,8.87
+11-month block,ar,Mauritania,6.95
+11-month block,ar,Morocco,7.52
+11-month block,ar,Oman,1.79
+11-month block,ar,Saudi Arabia,10.74
+11-month block,ar,Sudan,14.92
+11-month block,ar,Syria,4.68
+11-month block,ar,Tunisia,1.24
+11-month block,ar,Western Sahara,1.06
+11-month block,ar,Yemen,2.17
+11-month block,boosted,Algeria,10.88
+11-month block,boosted,Egypt,4.81
+11-month block,boosted,Iran,26.4
+11-month block,boosted,Iraq,17.3
+11-month block,boosted,Libya,7.37
 11-month block,boosted,Mauritania,7.37
 11-month block,boosted,Morocco,6.68
 11-month block,boosted,Oman,1.96
-11-month block,boosted,Saudi Arabia,8.29
-11-month block,boosted,Sudan,12.11
-11-month block,boosted,Syria,6.25
-11-month block,boosted,Tunisia,1.03
-11-month block,boosted,Western Sahara,1.55
-11-month block,boosted,Yemen,2.04
+11-month block,boosted,Saudi Arabia,8.3
+11-month block,boosted,Sudan,12.19
+11-month block,boosted,Syria,6.39
+11-month block,boosted,Tunisia,1.01
+11-month block,boosted,Western Sahara,1.54
+11-month block,boosted,Yemen,2.06
 11-month block,eof_climate,Algeria,12.35
 11-month block,eof_climate,Egypt,4.91
 11-month block,eof_climate,Iran,18.45
@@ -97,20 +111,76 @@ test,method,country,rmse_km3
 11-month block,ssa,Tunisia,1.24
 11-month block,ssa,Western Sahara,1.87
 11-month block,ssa,Yemen,2.02
-single months,boosted,Algeria,12.33
+11-month block,ssa_climate,Algeria,11.31
+11-month block,ssa_climate,Egypt,4.83
+11-month block,ssa_climate,Iran,20.28
+11-month block,ssa_climate,Iraq,10.48
+11-month block,ssa_climate,Libya,8.01
+11-month block,ssa_climate,Mauritania,7.03
+11-month block,ssa_climate,Morocco,5.88
+11-month block,ssa_climate,Oman,1.53
+11-month block,ssa_climate,Saudi Arabia,15.07
+11-month block,ssa_climate,Sudan,9.45
+11-month block,ssa_climate,Syria,3.18
+11-month block,ssa_climate,Tunisia,1.41
+11-month block,ssa_climate,Western Sahara,1.23
+11-month block,ssa_climate,Yemen,2.52
+11-month block,wb_bridge,Algeria,9.29
+11-month block,wb_bridge,Egypt,4.17
+11-month block,wb_bridge,Iran,20.64
+11-month block,wb_bridge,Iraq,7.28
+11-month block,wb_bridge,Libya,6.46
+11-month block,wb_bridge,Mauritania,6.96
+11-month block,wb_bridge,Morocco,3.22
+11-month block,wb_bridge,Oman,1.56
+11-month block,wb_bridge,Saudi Arabia,7.7
+11-month block,wb_bridge,Sudan,11.56
+11-month block,wb_bridge,Syria,3.4
+11-month block,wb_bridge,Tunisia,0.81
+11-month block,wb_bridge,Western Sahara,1.07
+11-month block,wb_bridge,Yemen,2.1
+11-month block,wb_ssa_mean,Algeria,9.08
+11-month block,wb_ssa_mean,Egypt,3.97
+11-month block,wb_ssa_mean,Iran,18.36
+11-month block,wb_ssa_mean,Iraq,7.55
+11-month block,wb_ssa_mean,Libya,6.73
+11-month block,wb_ssa_mean,Mauritania,6.09
+11-month block,wb_ssa_mean,Morocco,3.96
+11-month block,wb_ssa_mean,Oman,1.35
+11-month block,wb_ssa_mean,Saudi Arabia,9.8
+11-month block,wb_ssa_mean,Sudan,8.45
+11-month block,wb_ssa_mean,Syria,2.71
+11-month block,wb_ssa_mean,Tunisia,0.91
+11-month block,wb_ssa_mean,Western Sahara,0.97
+11-month block,wb_ssa_mean,Yemen,2.0
+single months,ar,Algeria,9.11
+single months,ar,Egypt,4.4
+single months,ar,Iran,16.13
+single months,ar,Iraq,6.41
+single months,ar,Libya,6.73
+single months,ar,Mauritania,6.33
+single months,ar,Morocco,2.98
+single months,ar,Oman,1.38
+single months,ar,Saudi Arabia,8.61
+single months,ar,Sudan,11.8
+single months,ar,Syria,2.96
+single months,ar,Tunisia,0.97
+single months,ar,Western Sahara,1.09
+single months,ar,Yemen,1.99
+single months,boosted,Algeria,12.35
 single months,boosted,Egypt,5.9
-single months,boosted,Iran,28.45
-single months,boosted,Iraq,14.5
-single months,boosted,Libya,8.87
-single months,boosted,Mauritania,8.94
-single months,boosted,Morocco,5.74
-single months,boosted,Oman,1.79
-single months,boosted,Saudi Arabia,11.7
-single months,boosted,Sudan,12.7
-single months,boosted,Syria,6.11
-single months,boosted,Tunisia,1.52
-single months,boosted,Western Sahara,2.12
-single months,boosted,Yemen,2.36
+single months,boosted,Iran,28.29
+single months,boosted,Iraq,14.69
+single months,boosted,Libya,8.92
+single months,boosted,Mauritania,8.9
+single months,boosted,Morocco,5.85
+single months,boosted,Oman,1.82
+single months,boosted,Saudi Arabia,11.81
+single months,boosted,Sudan,12.74
+single months,boosted,Syria,6.19
+single months,boosted,Tunisia,1.55
+single months,boosted,Western Sahara,2.13
+single months,boosted,Yemen,2.4
 single months,eof_climate,Algeria,10.05
 single months,eof_climate,Egypt,5.1
 single months,eof_climate,Iran,17.06
@@ -195,188 +265,6 @@ single months,ssa,Syria,2.9
 single months,ssa,Tunisia,0.83
 single months,ssa,Western Sahara,1.01
 single months,ssa,Yemen,2.01
-11-month block,hybrid:linear+ssa_climate,Algeria,11.31
-11-month block,hybrid:linear+ssa_climate,Egypt,4.83
-11-month block,hybrid:linear+ssa_climate,Iran,20.28
-11-month block,hybrid:linear+ssa_climate,Iraq,10.48
-11-month block,hybrid:linear+ssa_climate,Libya,8.01
-11-month block,hybrid:linear+ssa_climate,Mauritania,7.03
-11-month block,hybrid:linear+ssa_climate,Morocco,5.88
-11-month block,hybrid:linear+ssa_climate,Oman,1.53
-11-month block,hybrid:linear+ssa_climate,Saudi Arabia,15.07
-11-month block,hybrid:linear+ssa_climate,Sudan,9.45
-11-month block,hybrid:linear+ssa_climate,Syria,3.18
-11-month block,hybrid:linear+ssa_climate,Tunisia,1.41
-11-month block,hybrid:linear+ssa_climate,Western Sahara,1.23
-11-month block,hybrid:linear+ssa_climate,Yemen,2.52
-single months,hybrid:linear+ssa_climate,Algeria,7.79
-single months,hybrid:linear+ssa_climate,Egypt,4.05
-single months,hybrid:linear+ssa_climate,Iran,12.36
-single months,hybrid:linear+ssa_climate,Iraq,4.31
-single months,hybrid:linear+ssa_climate,Libya,6.21
-single months,hybrid:linear+ssa_climate,Mauritania,4.69
-single months,hybrid:linear+ssa_climate,Morocco,2.42
-single months,hybrid:linear+ssa_climate,Oman,1.2
-single months,hybrid:linear+ssa_climate,Saudi Arabia,6.88
-single months,hybrid:linear+ssa_climate,Sudan,11.55
-single months,hybrid:linear+ssa_climate,Syria,2.4
-single months,hybrid:linear+ssa_climate,Tunisia,0.59
-single months,hybrid:linear+ssa_climate,Western Sahara,0.85
-single months,hybrid:linear+ssa_climate,Yemen,1.82
-11-month block,ar,Algeria,11.51
-11-month block,ar,Egypt,5.11
-11-month block,ar,Iran,30.3
-11-month block,ar,Iraq,11.44
-11-month block,ar,Libya,8.87
-11-month block,ar,Mauritania,6.95
-11-month block,ar,Morocco,7.52
-11-month block,ar,Oman,1.79
-11-month block,ar,Saudi Arabia,10.74
-11-month block,ar,Sudan,14.92
-11-month block,ar,Syria,4.68
-11-month block,ar,Tunisia,1.24
-11-month block,ar,Western Sahara,1.06
-11-month block,ar,Yemen,2.17
-11-month block,hybrid:linear+ar,Algeria,11.51
-11-month block,hybrid:linear+ar,Egypt,5.11
-11-month block,hybrid:linear+ar,Iran,30.3
-11-month block,hybrid:linear+ar,Iraq,11.44
-11-month block,hybrid:linear+ar,Libya,8.87
-11-month block,hybrid:linear+ar,Mauritania,6.95
-11-month block,hybrid:linear+ar,Morocco,7.52
-11-month block,hybrid:linear+ar,Oman,1.79
-11-month block,hybrid:linear+ar,Saudi Arabia,10.74
-11-month block,hybrid:linear+ar,Sudan,14.92
-11-month block,hybrid:linear+ar,Syria,4.68
-11-month block,hybrid:linear+ar,Tunisia,1.24
-11-month block,hybrid:linear+ar,Western Sahara,1.06
-11-month block,hybrid:linear+ar,Yemen,2.17
-single months,ar,Algeria,9.11
-single months,ar,Egypt,4.4
-single months,ar,Iran,16.13
-single months,ar,Iraq,6.41
-single months,ar,Libya,6.73
-single months,ar,Mauritania,6.33
-single months,ar,Morocco,2.98
-single months,ar,Oman,1.38
-single months,ar,Saudi Arabia,8.61
-single months,ar,Sudan,11.8
-single months,ar,Syria,2.96
-single months,ar,Tunisia,0.97
-single months,ar,Western Sahara,1.09
-single months,ar,Yemen,1.99
-single months,hybrid:linear+ar,Algeria,7.78
-single months,hybrid:linear+ar,Egypt,3.89
-single months,hybrid:linear+ar,Iran,13.74
-single months,hybrid:linear+ar,Iraq,5.03
-single months,hybrid:linear+ar,Libya,6.19
-single months,hybrid:linear+ar,Mauritania,4.71
-single months,hybrid:linear+ar,Morocco,2.25
-single months,hybrid:linear+ar,Oman,1.18
-single months,hybrid:linear+ar,Saudi Arabia,6.97
-single months,hybrid:linear+ar,Sudan,11.56
-single months,hybrid:linear+ar,Syria,2.46
-single months,hybrid:linear+ar,Tunisia,0.64
-single months,hybrid:linear+ar,Western Sahara,0.85
-single months,hybrid:linear+ar,Yemen,1.83
-11-month block,hybrid:linear+wb_bridge,Algeria,9.29
-11-month block,hybrid:linear+wb_bridge,Egypt,4.17
-11-month block,hybrid:linear+wb_bridge,Iran,20.64
-11-month block,hybrid:linear+wb_bridge,Iraq,7.28
-11-month block,hybrid:linear+wb_bridge,Libya,6.46
-11-month block,hybrid:linear+wb_bridge,Mauritania,6.96
-11-month block,hybrid:linear+wb_bridge,Morocco,3.22
-11-month block,hybrid:linear+wb_bridge,Oman,1.56
-11-month block,hybrid:linear+wb_bridge,Saudi Arabia,7.7
-11-month block,hybrid:linear+wb_bridge,Sudan,11.56
-11-month block,hybrid:linear+wb_bridge,Syria,3.4
-11-month block,hybrid:linear+wb_bridge,Tunisia,0.81
-11-month block,hybrid:linear+wb_bridge,Western Sahara,1.07
-11-month block,hybrid:linear+wb_bridge,Yemen,2.1
-11-month block,hybrid:linear+wb_ssa_mean,Algeria,9.08
-11-month block,hybrid:linear+wb_ssa_mean,Egypt,3.97
-11-month block,hybrid:linear+wb_ssa_mean,Iran,18.36
-11-month block,hybrid:linear+wb_ssa_mean,Iraq,7.55
-11-month block,hybrid:linear+wb_ssa_mean,Libya,6.73
-11-month block,hybrid:linear+wb_ssa_mean,Mauritania,6.09
-11-month block,hybrid:linear+wb_ssa_mean,Morocco,3.96
-11-month block,hybrid:linear+wb_ssa_mean,Oman,1.35
-11-month block,hybrid:linear+wb_ssa_mean,Saudi Arabia,9.8
-11-month block,hybrid:linear+wb_ssa_mean,Sudan,8.45
-11-month block,hybrid:linear+wb_ssa_mean,Syria,2.71
-11-month block,hybrid:linear+wb_ssa_mean,Tunisia,0.91
-11-month block,hybrid:linear+wb_ssa_mean,Western Sahara,0.97
-11-month block,hybrid:linear+wb_ssa_mean,Yemen,2.0
-11-month block,ssa_climate,Algeria,11.31
-11-month block,ssa_climate,Egypt,4.83
-11-month block,ssa_climate,Iran,20.28
-11-month block,ssa_climate,Iraq,10.48
-11-month block,ssa_climate,Libya,8.01
-11-month block,ssa_climate,Mauritania,7.03
-11-month block,ssa_climate,Morocco,5.88
-11-month block,ssa_climate,Oman,1.53
-11-month block,ssa_climate,Saudi Arabia,15.07
-11-month block,ssa_climate,Sudan,9.45
-11-month block,ssa_climate,Syria,3.18
-11-month block,ssa_climate,Tunisia,1.41
-11-month block,ssa_climate,Western Sahara,1.23
-11-month block,ssa_climate,Yemen,2.52
-11-month block,wb_bridge,Algeria,9.29
-11-month block,wb_bridge,Egypt,4.17
-11-month block,wb_bridge,Iran,20.64
-11-month block,wb_bridge,Iraq,7.28
-11-month block,wb_bridge,Libya,6.46
-11-month block,wb_bridge,Mauritania,6.96
-11-month block,wb_bridge,Morocco,3.22
-11-month block,wb_bridge,Oman,1.56
-11-month block,wb_bridge,Saudi Arabia,7.7
-11-month block,wb_bridge,Sudan,11.56
-11-month block,wb_bridge,Syria,3.4
-11-month block,wb_bridge,Tunisia,0.81
-11-month block,wb_bridge,Western Sahara,1.07
-11-month block,wb_bridge,Yemen,2.1
-11-month block,wb_ssa_mean,Algeria,9.08
-11-month block,wb_ssa_mean,Egypt,3.97
-11-month block,wb_ssa_mean,Iran,18.36
-11-month block,wb_ssa_mean,Iraq,7.55
-11-month block,wb_ssa_mean,Libya,6.73
-11-month block,wb_ssa_mean,Mauritania,6.09
-11-month block,wb_ssa_mean,Morocco,3.96
-11-month block,wb_ssa_mean,Oman,1.35
-11-month block,wb_ssa_mean,Saudi Arabia,9.8
-11-month block,wb_ssa_mean,Sudan,8.45
-11-month block,wb_ssa_mean,Syria,2.71
-11-month block,wb_ssa_mean,Tunisia,0.91
-11-month block,wb_ssa_mean,Western Sahara,0.97
-11-month block,wb_ssa_mean,Yemen,2.0
-single months,hybrid:linear+wb_bridge,Algeria,7.91
-single months,hybrid:linear+wb_bridge,Egypt,3.91
-single months,hybrid:linear+wb_bridge,Iran,12.35
-single months,hybrid:linear+wb_bridge,Iraq,4.42
-single months,hybrid:linear+wb_bridge,Libya,6.24
-single months,hybrid:linear+wb_bridge,Mauritania,4.78
-single months,hybrid:linear+wb_bridge,Morocco,2.25
-single months,hybrid:linear+wb_bridge,Oman,1.19
-single months,hybrid:linear+wb_bridge,Saudi Arabia,6.78
-single months,hybrid:linear+wb_bridge,Sudan,11.55
-single months,hybrid:linear+wb_bridge,Syria,2.3
-single months,hybrid:linear+wb_bridge,Tunisia,0.58
-single months,hybrid:linear+wb_bridge,Western Sahara,0.86
-single months,hybrid:linear+wb_bridge,Yemen,1.82
-single months,hybrid:linear+wb_ssa_mean,Algeria,7.79
-single months,hybrid:linear+wb_ssa_mean,Egypt,3.97
-single months,hybrid:linear+wb_ssa_mean,Iran,12.35
-single months,hybrid:linear+wb_ssa_mean,Iraq,4.36
-single months,hybrid:linear+wb_ssa_mean,Libya,6.23
-single months,hybrid:linear+wb_ssa_mean,Mauritania,4.73
-single months,hybrid:linear+wb_ssa_mean,Morocco,2.3
-single months,hybrid:linear+wb_ssa_mean,Oman,1.19
-single months,hybrid:linear+wb_ssa_mean,Saudi Arabia,6.82
-single months,hybrid:linear+wb_ssa_mean,Sudan,11.55
-single months,hybrid:linear+wb_ssa_mean,Syria,2.33
-single months,hybrid:linear+wb_ssa_mean,Tunisia,0.57
-single months,hybrid:linear+wb_ssa_mean,Western Sahara,0.85
-single months,hybrid:linear+wb_ssa_mean,Yemen,1.82
 single months,ssa_climate,Algeria,9.1
 single months,ssa_climate,Egypt,4.56
 single months,ssa_climate,Iran,14.9

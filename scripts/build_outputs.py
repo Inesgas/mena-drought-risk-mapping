@@ -150,7 +150,8 @@ def main():
                "share of dry months in which vegetation stayed green",
                "Dry month: SPEI-6 ≤ −1. Green: detrended VCI ≥ 0.5. Dots: significantly above the regional rate (binomial test, autocorrelation-adjusted, false-discovery rate 10%). Data: MODIS, CHIRPS, TerraClimate.",
                backdrop, dots=veg[veg.significant == True],
-               labels=["nile_delta", "fayoum", "khuzestan", "kerman", "qassim", "jouf", "jordan", "zagros", "caspian"])
+               labels=["nile_delta", "fayoum", "khuzestan", "kerman", "qassim", "tabuk", "jordan", "zagros", "caspian",
+                       "akhdar", "gezira"])
     kcat = plt.matplotlib.colors.ListedColormap(["#f2c14e", "#7fb685", "#2f7f9d", "#22325c"])
     map_figure("response_time_map", veg.assign(kc=veg.k_best.map({1: 0, 3: 1, 6: 2, 12: 3})), "kc", kcat,
                plt.Normalize(-0.5, 3.5), "How long vegetation remembers a dry spell",

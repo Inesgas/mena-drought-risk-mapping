@@ -23,19 +23,30 @@ def main():
     cells = pd.read_csv(DATA / "mena_cells.csv")
     cells = cells[cells.country.isin(indices.MENA)]
     veg = gapfill.vegetated_ids(cells)
+    # On a fine grid the benchmark runs on a random set of whole 1-degree blocks (16 cells each), so
+    # every sampled cell keeps its neighbours and the slower imputers finish in reasonable time
+    if len(veg) > 1500:
+        blocks = pd.Series(veg.to_numpy() // 100).drop_duplicates().sample(n=90, random_state=1)
+        veg = veg[(veg // 100).isin(set(blocks))]
 
     nd = gapfill.ndvi_benchmark(grid, cells, veg)
     nd.to_csv(TAB / "gapfill_ndvi_benchmark.csv", index=False)
     ndm = nd.groupby("method")[["filled", "rmse", "mae", "bias", "r", "dry_month_agreement"]].mean().sort_values("rmse")
     print(ndm.round(4))
 
-    raw = pd.read_parquet(DATA / "mena_grace_2002_2024.parquet")
-    gr, gc = gapfill.grace_benchmark(raw, grid, cells)
+    # storage is benchmarked where it is filled: on the 1-degree grid (GRACE mascons are ~3 degrees)
+    coarse = DATA / "grid_1deg" if (DATA / "grid_1deg" / "mena_cells.csv").exists() else DATA
+    grid1, _ = quality.load_grid(coarse)
+    grid1["date"] = pd.to_datetime(grid1.date)
+    cells1 = pd.read_csv(coarse / "mena_cells.csv")
+    cells1 = cells1[cells1.country.isin(indices.MENA)]
+    raw = pd.read_parquet(coarse / "mena_grace_2002_2024.parquet")
+    gr, gc = gapfill.grace_benchmark(raw, grid1, cells1)
     # best method for short gaps and for long ones, then the combination of the two
     by = gr.groupby(["test", "method"]).rmse_cm.mean()
     short, long_ = by["single months"].idxmin(), by["11-month block"].idxmin()
     if short != long_:
-        h2, hc = gapfill.grace_benchmark(raw, grid, cells, methods=[f"hybrid:{short}+{long_}"])
+        h2, hc = gapfill.grace_benchmark(raw, grid1, cells1, methods=[f"hybrid:{short}+{long_}"])
         gr, gc = pd.concat([gr, h2]), pd.concat([gc, hc])
     gr.to_csv(TAB / "gapfill_grace_benchmark.csv", index=False)
     gc.to_csv(TAB / "gapfill_grace_error_by_country.csv", index=False)

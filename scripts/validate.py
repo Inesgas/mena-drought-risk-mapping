@@ -17,7 +17,7 @@ from sklearn.metrics import roc_auc_score
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from mena_drought import hidden_drought as hd  # noqa: E402
-from mena_drought import gapfill, indices, ledger  # noqa: E402
+from mena_drought import gapfill, grid, indices, ledger  # noqa: E402
 
 DATA, VAL, TAB, FIG = ROOT / "data", ROOT / "data" / "validation", ROOT / "outputs" / "tables", ROOT / "outputs" / "figures"
 FAO_NAMES = {"Iran (Islamic Republic of)": "Iran", "Syrian Arab Republic": "Syria"}
@@ -335,7 +335,7 @@ def grace(df):
     # the spherical-harmonic LAND grids come in metres in Earth Engine; the mascons in cm
     for col in ("lwe_thickness_csr", "lwe_thickness_gfz", "lwe_thickness_jpl"):
         sh[col] = sh[col] * 100
-    area = (ledger.KM_PER_DEG ** 2) * np.cos(np.radians(cells.set_index("cell_id").lat)) * cells.set_index("cell_id").land_frac
+    area = grid.area_km2(cells.set_index("cell_id"))
     u["month"] = u.date.dt.to_period("M").dt.to_timestamp()
     u = u.dropna().merge(cells[["cell_id", "country"]], on="cell_id")
     u["sig_km3"] = u.uncertainty / 1e5 * u.cell_id.map(area)

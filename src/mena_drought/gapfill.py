@@ -422,14 +422,15 @@ def grace_benchmark(grace: pd.DataFrame, grid: pd.DataFrame, cells: pd.DataFrame
     scattered single months. Scores are per cell-month, and also for country totals in km3, which is
     what the storage ledger uses.
     """
-    KM_PER_DEG, MIN_CELLS = 111.32, 10  # as in ledger.py
+    from .grid import area_km2, step
+    MIN_SQ_DEG = 10  # as in ledger.py
     w = grace_monthly(grace)
     w = w[[c for c in w.columns if c in set(cells.cell_id)]]
     drivers = _climate_drivers(grid, w)
     c = cells.set_index("cell_id").reindex(w.columns)
-    area = (KM_PER_DEG ** 2) * np.cos(np.radians(c.lat)) * c.land_frac
-    big = c.country.value_counts()
-    big = big[big >= MIN_CELLS].index
+    area = area_km2(c)
+    big = c.country.value_counts() * step(c) ** 2
+    big = big[big >= MIN_SQ_DEG].index
     observed = w.notna().all(axis=1).to_numpy()
     tests = []
     for start in ["2004-03", "2007-01", "2009-06", "2019-03", "2021-06"]:
@@ -514,6 +515,23 @@ def load_filled_grid(data_dir, tab_dir, causal: bool = False):
 
 
 def load_filled_grace(data_dir, tab_dir, grid, cells, fit_until=None):
+    """Filled GRACE storage for the analysis cells.
+
+    GRACE mascons are about 3 degrees across, so the gaps are filled on the 1-degree grid
+    (data/grid_1deg, with its own climate drivers) and every finer cell then takes the value of
+    the 1-degree cell that contains it. Filling on a finer grid would only add detail the
+    satellite never measured."""
     from pathlib import Path
+    from . import indices, quality
+    from .grid import step
+    coarse = Path(data_dir) / "grid_1deg"
+    method = choice(tab_dir)["grace"]
+    if step(cells) < 1 and (coarse / "mena_cells.csv").exists():
+        g1, _ = quality.load_grid(coarse)
+        c1 = pd.read_csv(coarse / "mena_cells.csv")
+        c1 = c1[c1.country.isin(indices.MENA) | c1.cell_id.isin(set(cells.cell_id // 100))]
+        f1 = fill_grace(pd.read_parquet(coarse / "mena_grace_2002_2024.parquet"), g1, c1, method, fit_until=fit_until)
+        m = pd.DataFrame({"cell_id": cells.cell_id.to_numpy(), "parent": cells.cell_id.to_numpy() // 100})
+        return m.merge(f1.rename(columns={"cell_id": "parent"}), on="parent").drop(columns="parent")
     raw = pd.read_parquet(Path(data_dir) / "mena_grace_2002_2024.parquet")
-    return fill_grace(raw, grid, cells, choice(tab_dir)["grace"], fit_until=fit_until)
+    return fill_grace(raw, grid, cells, method, fit_until=fit_until)

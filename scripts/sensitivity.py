@@ -26,6 +26,8 @@ def main():
     veg = base.index[base.vegetated]
     top = set(base.green_share.nlargest(30).index)
     rows = []
+    # every index is computed cell by cell, so the hidden-drought tests need only the vegetated cells
+    gv = grid[grid.cell_id.isin(veg)]
 
     def compare(label, gs):
         m = pd.concat([base.green_share, gs], axis=1, keys=["a", "b"]).loc[veg].dropna()
@@ -33,9 +35,10 @@ def main():
                      "top30_kept": len(top & set(m.b.nlargest(30).index))})
 
     for ref in ((2001, 2015), (2006, 2024)):
-        df = indices.add_detrended_vci(indices.add_indices(indices.prepare(grid, cells_all), ref), ref)
+        df = indices.add_detrended_vci(indices.add_indices(indices.prepare(gv, cells_all), ref), ref)
         compare(f"reference period {ref[0]}-{ref[1]}", hd.green_through_drought(df, veg).green_share)
-    df = indices.add_detrended_vci(indices.add_indices(indices.prepare(grid, cells_all)))
+        del df
+    df = indices.add_detrended_vci(indices.add_indices(indices.prepare(gv, cells_all)))
     for dry, green in ((-0.8, 0.5), (-1.3, 0.5), (-1.0, 0.4), (-1.0, 0.6)):
         compare(f"dry SPEI-6 <= {dry}, green VCI >= {green}",
                 hd.green_through_drought(df, veg, dry=dry, green=green, min_dry_months=8).green_share)
@@ -53,6 +56,11 @@ def main():
     compare("SPEI-6 with its trend removed", hd.green_through_drought(df, veg, spei_col="spei_6_dt").green_share)
     pd.DataFrame(rows).to_csv(TAB / "sensitivity_hidden_drought.csv", index=False)
     print(pd.DataFrame(rows).to_string(index=False))
+    del df, gv
+
+    # national SPEI-12 needs every land cell
+    df = indices.add_indices(indices.prepare(grid, cells_all))[["cell_id", "date", "lon", "lat", "country",
+                                                                 "land_frac", "spei_12"]]
 
     # ledger: does the event definition change the headline numbers?
     cells = df.groupby("cell_id")[["lon", "lat", "country", "land_frac"]].first().reset_index()

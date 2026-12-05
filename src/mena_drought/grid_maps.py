@@ -1,4 +1,4 @@
-"""Maps of 1-degree cell values over Natural Earth coastlines and borders.
+"""Maps of grid-cell values over Natural Earth coastlines and borders.
 
 Land and border outlines come from Natural Earth 1:50m (public domain), stored in
 data/naturalearth_50m_countries_region.geojson.
@@ -19,6 +19,8 @@ LAND = "#f3f0ea"
 STUDY = "#e6e0d5"
 BORDER = "#8c8478"
 COAST = "#6f7c86"
+from .grid import step as _step
+
 INK = "#1d2b36"
 MUTED = "#5f6b73"
 FONT = ["Fira Sans", "DejaVu Sans"]
@@ -32,8 +34,9 @@ PLACES = {
     "khuzestan": (48.5, 30.5, "Khuzestan", (-2.0, -2.8)),
     "kerman": (57.0, 29.5, "Kerman–Rafsanjan", (-1.0, -3.2)),
     "qassim": (43.5, 26.5, "Qassim", (-4.5, -2.4)),
-    "jouf": (38.5, 29.5, "Al-Jouf", (0.8, -2.6)),
-    "jordan": (37.5, 32.5, "Mafraq–Azraq", (-6.5, 3.0)),
+    "tabuk": (36.5, 28.6, "Tabuk", (1.2, -1.6)),
+    "jordan": (37.5, 32.5, "Jordan's northern Badia", (-9.5, 3.0)),
+    "akhdar": (21.0, 32.5, "Jabal al-Akhdar", (-4.5, 3.0)),
     "zagros": (51.0, 32.5, "Zagros valleys", (-5.5, 3.6)),
     "caspian": (54.0, 36.5, "Caspian lowlands", (-1.0, 3.2)),
     "mesopotamia": (44.0, 33.0, "Mesopotamia", (-7.5, 4.6)),
@@ -70,7 +73,8 @@ def base_map(ax, extent, cells: pd.DataFrame | None = None):
     if land:
         ax.add_collection(PolyCollection(land, facecolors=LAND, edgecolors="none", zorder=1))
     if cells is not None:
-        ax.add_collection(PatchCollection([plt.Rectangle((x - .5, y - .5), 1, 1) for x, y in zip(cells.lon, cells.lat)],
+        h = _step(cells)
+        ax.add_collection(PatchCollection([plt.Rectangle((x - h / 2, y - h / 2), h, h) for x, y in zip(cells.lon, cells.lat)],
                                           facecolor=STUDY, edgecolor="none", zorder=2))
     ax.set_xlim(extent[0], extent[1])
     ax.set_ylim(extent[2], extent[3])
@@ -93,7 +97,8 @@ def cell_map(ax, values: pd.DataFrame, column: str, cmap, norm, cells: pd.DataFr
     base_map(ax, extent, cells)
     cm = plt.get_cmap(cmap) if isinstance(cmap, str) else cmap
     v = values.dropna(subset=[column])
-    pc = PatchCollection([plt.Rectangle((x - .5, y - .5), 1, 1) for x, y in zip(v.lon, v.lat)],
+    h = _step(cells)
+    pc = PatchCollection([plt.Rectangle((x - h / 2, y - h / 2), h, h) for x, y in zip(v.lon, v.lat)],
                          facecolor=cm(norm(v[column].to_numpy())), edgecolor="white", linewidth=0.15, zorder=3)
     ax.add_collection(pc)
     overlay(ax)
