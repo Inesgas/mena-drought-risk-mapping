@@ -8,76 +8,100 @@ reservoirs, half as much again as the Mosul Dam holds when full. Two years later
 had come back.
 
 Almost none of this shows on a standard drought map. Those maps look for brown vegetation, and
-where farms are irrigated, vegetation stays green. The drought is still there; it has simply moved
+where farms are irrigated, vegetation stays green. The drought has not gone away. It has moved
 underground, into falling water tables and shrinking reservoirs, where nobody sees it until a well
-runs dry.
+runs dry. Hydrologists have argued for a decade that drought in places like this is no longer a
+purely natural event but one shaped by how people store and pump water (AghaKouchak et al., 2015;
+Van Loon et al., 2016). What has been missing is a way to see it, place by place and drought by
+drought.
 
-This study goes looking for that hidden drought across the Middle East and North Africa. It
-combines satellite records of rainfall, vegetation and the weight of water stored on land, from
-2001 to 2024, on a grid of 0.25° cells (about 25 km across), to answer three questions: **where is drought hidden, how much water has each
+This study goes looking for that hidden drought. It combines satellite records of rainfall,
+vegetation and the weight of water stored on land, from 2001 to 2024, on a grid of 0.25° cells
+(about 25 km across), and asks three questions: **where is drought hidden, how much water has each
 drought cost, and can these answers be trusted?**
 
 ![Where vegetation stays green through meteorological drought](outputs/figures/hidden_drought_map.png)
 
 ## Five things the satellites show
 
-**1. About a hundred places stay green when they should be dry, and half of them are irrigated.**
-Across the region, 378 cells, grouped in 101 areas, stay green through drought far more often than
-chance can explain. In 32 of those areas, holding 178 cells, the land evaporates far more water than
-falls on it: the Nile valley and Delta, the Gezira scheme in Sudan, the southern marshes of Iraq,
-Golestan, Khuzestan and the Kerman pistachio belt in Iran, and the farms of Tabuk and Al-Ahsa in
-Saudi Arabia. Most of the others are not irrigated at all. The Caspian lowlands and the Zagros
-receive enough rain to stay green, the Jabal al-Akhdar in Libya lives on springs, and part of the
-Sudanese savanna is most likely noise.
+**1. About a hundred places stay green when they should be dry, and only half of them are
+irrigated.** Across the region, 378 cells, grouped in 101 areas, stay green through drought far more
+often than chance allows. In 32 of those areas the land evaporates far more water than falls on it:
+the Nile valley and Delta, the Gezira scheme in Sudan, the southern marshes of Iraq, Golestan,
+Khuzestan and the Kerman pistachio belt in Iran, and the farms of Tabuk and Al-Ahsa in Saudi Arabia.
+Most of the rest are not farms at all. The Caspian lowlands and the Zagros get enough rain to ride
+out a dry spell, and the Jabal al-Akhdar in Libya lives on springs.
 
 **2. Every major drought leaves a water debt, and some debts are never repaid.** Iran lost 45 km³ of
-stored water in the 2021–23 drought. Morocco has lost 22 km³ since 2019, about as much as all of
-its dams can hold. Iraq's 2008 loss never came back, and Syria's in 2014 barely did.
+stored water in the 2021–23 drought. Morocco has lost 22 km³ since 2019, about as much as all of its
+dams can hold. Iraq's 2008 loss never came back, and Syria's in 2014 barely did.
 
-**3. The Maghreb is drying faster than anywhere else in the region.** The climatic water balance
-has fallen significantly over 83% of Morocco's vegetated land and 93% of Algeria's since 2001. Every
-year since 2021 has been a drought year in Morocco, Algeria and Tunisia.
+**3. The Maghreb is drying faster than anywhere else in the region.** The water balance of the
+year has fallen significantly over 83% of Morocco's vegetated land and 93% of Algeria's since 2001.
+Every year since 2021 has been a drought year in Morocco, Algeria and Tunisia.
 
-**4. Irrigation is not one thing.** Farming fed by large dams, on the Nile and the Karun, rides
-out local drought. Mesopotamia uses almost as much water beyond its own rainfall, yet it collapses
-whenever the upper Tigris and Euphrates run dry. Its protection depends on decisions taken
-upstream.
+**4. Irrigation is not one thing.** Farming fed by large dams, on the Nile and the Karun, rides out
+local drought. Mesopotamia uses almost as much water beyond its own rainfall, yet its vegetation
+collapses whenever the Tigris and Euphrates run low. Its protection is decided upstream.
 
 **5. Vegetation remembers the past year, not the past month.** Across 89% of vegetated land, plant
-condition follows the water balance of the previous 6 to 12 months. Drought bulletins built on
-one- to three-month rainfall deficits are looking at the wrong time scale.
+condition follows the water balance of the previous 6 to 12 months. Drought bulletins built on one-
+to three-month rainfall deficits are looking at the wrong time scale.
+
+## What is new here
+
+Four parts of this study go beyond the standard toolkit, and each is tested rather than assumed.
+
+* **A drought water ledger.** GRACE storage has been used to measure long-term depletion in the
+  region (Voss et al., 2013; Joodaki et al., 2014; Rodell et al., 2018). Here it is turned into a
+  bill for each drought: the water drawn down beyond the decline already under way, its
+  uncertainty, and how much of it came back two years later.
+* **An honest measure of the low point.** Taking the lowest month of a noisy satellite series makes
+  every loss look bigger than it is. I measure the low point as a three-month average and remove
+  the remaining bias by simulation, which shrank some earlier estimates by a third.
+* **A gap filler built on physics.** The year-long gap between the two GRACE missions is usually
+  bridged with statistics alone. The *water-balance bridge* carries storage across the gap with
+  rainfall minus evaporation and lands on the next real observation. Averaged with the best
+  published reconstruction, it cuts the error over the gap by 22%.
+* **A test that separates irrigation from everything else.** Green-through-drought cells are found
+  with a significance test that allows for runs of dry months and for testing four thousand cells at
+  once. Each area is then checked against how much water it actually uses, so that a humid
+  hillside is not mistaken for an irrigation scheme.
 
 ## How the hidden drought was found
 
-The idea is simple. A month is *dry* when the climatic water balance, rainfall minus atmospheric
-demand, falls well below normal (SPEI-6 ≤ −1; Vicente-Serrano et al., 2010). Vegetation is *green*
-when it sits in the upper half of its own historical range (VCI ≥ 0.5; Kogan, 1995). On rain-fed
-land the two rarely coincide: when it is dry, vegetation browns. A place that stays green through
-dry month after dry month is getting water from somewhere other than the season's rain: a river, an
-aquifer, a spring, or simply rain so plentiful that a dry spell never runs it short.
+The idea is simple. A month is *dry* when the climatic water balance, rainfall minus the
+atmosphere's demand for water, falls well below normal (SPEI-6 ≤ −1; Vicente-Serrano et al.,
+2010). Vegetation is *green* when it sits in the upper half of its own historical range (VCI ≥ 0.5;
+Kogan, 1995). On rain-fed land the two rarely meet: when it is dry, plants brown. A place that stays
+green through dry month after dry month is getting water from somewhere other than the season's
+rain. That might be a river, an aquifer or a spring, or simply rain so plentiful that a dry spell
+never runs it short.
 
-For each of the 4,189 vegetated 0.25° cells in the region, I counted how often that happens and
-compared it with the regional rate, using a binomial test adjusted for the fact that dry months
-come in runs, with a 10% false discovery rate across the whole map. 378 cells pass. Neighbouring
-cells share their weather and their water, so the honest unit is the area they form: 101 areas,
-17 of them with four cells or more. To tell irrigation from the rest, each area was checked against
-the water it actually uses (FAO WaPOR evapotranspiration minus rainfall). In 32 areas, holding 178
-cells, the land uses more than 100 mm a year beyond its rain, the signature of irrigation or
-wetland. In 46 areas, holding 168 cells, it uses no more than falls on it. The largest of these is
-the Caspian lowland, wet enough to stay green through a dry spell; others are the Zagros uplands,
-the Jabal al-Akhdar in Libya, an upland of forest and springs, and about two dozen Sudanese cells
-on the Darfur–Kordofan border that are most likely noise in the vegetation record. The test finds
-places where vegetation is cut loose from the rain; the water budget says which of them are
+For each of the 4,189 vegetated cells, I counted how often that happens and compared it with the
+rate for vegetated land across the region. Dry months come in runs, so a cell with twelve dry months
+has seen fewer independent dry spells than twelve; the test shrinks its sample to allow for that.
+And when four thousand cells are tested at once, some will pass by luck, so the threshold is set to
+keep the share of false discoveries below 10% (Benjamini and Hochberg, 1995). 378 cells pass.
+
+Neighbouring cells share their weather and often their water, so the honest unit is the area they
+form: 101 areas, 17 of them with four cells or more. To tell irrigation from the rest, each area was
+checked against FAO's WaPOR estimate of how much water it evaporates, minus the rain it receives.
+In 32 areas, holding 178 cells, the land uses more than 100 mm a year beyond its rain, the
+signature of irrigation or wetland. In 46 areas, holding 168 cells, it uses no more than falls on
+it. The largest of these is the Caspian lowland, wet enough to stay green through a dry spell; others
+are the Zagros uplands, the forests and springs of the Jabal al-Akhdar, and about two dozen Sudanese
+cells on the Darfur–Kordofan border that are most likely noise in the vegetation record. The test
+finds places where vegetation has come loose from the rain. The water budget says which of them are
 irrigated.
 
 ## The water bill
 
 The GRACE and GRACE-FO satellites measure tiny changes in Earth's gravity as water moves through
-the ground, rivers and reservoirs. Summed over a country, they show how much stored water each
-drought consumed. For each drought, I measured the fall from the three months before it to the
-lowest three-month average during it, corrected that low point for the noise in the measurements,
-and subtracted the decline that was already under way, so that the numbers below are the
-drought's own cost:
+soils, aquifers and reservoirs. Summed over a country, they show how much stored water each drought
+consumed. For each drought, I measured the fall from the three months before it to the lowest
+three-month average during it, corrected that low point for the noise in the measurements, and
+subtracted the decline that was already under way, so that what remains is the drought's own cost:
 
 | Drought | Water lost from storage, beyond the long-term decline | Back two years later |
 |---|---|---|
@@ -93,80 +117,87 @@ drought's own cost:
 
 ![Storage and droughts](outputs/figures/storage_and_droughts.png)
 
-Two patterns stand out. First, the droughts sit on top of a steady decline that is, in places,
-just as serious: Iran loses 19 km³ a year, Saudi Arabia 14, Algeria 7 and Libya 4, drought or no
-drought. Part of Iran's figure is probably the Caspian Sea, whose falling level the satellites
-cannot fully separate from the land beside it; south of 35.5°N, out of its reach, Iran still loses
-11 km³ a year. Second, recovery is the exception. Libya refilled completely after 2022, but Iraq
-after 2008 and Syria after 2014 and 2021–22 did not. In those countries, each drought permanently lowered the
-reserve that the next one would draw on.
+These numbers fit what is known from independent work. The 2007–09 drought in the Fertile Crescent
+was the worst in the instrumental record (Kelley et al., 2015), part of a long dry run in the Levant
+that tree rings place among the driest of the past nine centuries (Cook et al., 2016). Over the same
+years, GRACE showed the Tigris–Euphrates basin and western Iran losing fresh water faster than
+almost anywhere on Earth, most of it from groundwater (Voss et al., 2013).
+
+Two patterns stand out. First, the droughts sit on top of a steady decline that is, in places, just
+as serious: Iran loses 19 km³ a year, Saudi Arabia 14, Algeria 7 and Libya 4, drought or no
+drought. Saudi Arabia's decline, driven by irrigation from fossil aquifers, is among the largest
+freshwater trends measured anywhere (Rodell et al., 2018). Part of Iran's figure is probably the
+Caspian Sea, whose falling level the satellites cannot fully separate from the land beside it;
+south of 35.5°N, out of its reach, Iran still loses 11 km³ a year. Second, recovery is the
+exception. Libya refilled completely after 2022, but Iraq after 2008 and Syria after 2014 and
+2021–22 did not. In those countries, each drought lowered the reserve the next one would draw on.
 
 ## Where the water comes from
 
 ![Water used beyond local rainfall](outputs/figures/et_beyond_rain_map.png)
 
 FAO's WaPOR data show where land evaporates more water than falls on it as rain: a third of the
-vegetated cells, and 721 of them by more than 100 mm a year. The Nile Delta uses a typical 840 mm
-a year more than it receives; the Mesopotamian Marshes, open water under a desert sun, up to
-1,900 mm. Laid over the hidden-drought map,
-this reveals two very different kinds of irrigated farming. The Nile and the Karun are fed by
-large dams that buffer them from local drought. Mesopotamia is just as thirsty but has no such
-buffer: when the rivers coming from upstream shrink, its vegetation collapses, as it did in 2008
-and again in 2021–22.
+vegetated cells, and 721 of them by more than 100 mm a year. The Nile Delta uses a typical 840 mm a
+year more than it receives; the Mesopotamian Marshes, open water under a desert sun, up to 1,900 mm.
+Laid over the hidden-drought map, this reveals two very different kinds of irrigated farming. The
+Nile and the Karun are fed by large dams that buffer them from local drought. Mesopotamia is just
+as thirsty but has no such buffer: when the rivers coming from upstream shrink, its vegetation
+collapses, as it did in 2008 and again in 2021–22.
 
 ## A region drying from the west
 
 ![Change in the climatic water balance](outputs/figures/spei_trend_map.png)
 
 Between 2001 and 2024, the water balance of the calendar year fell significantly across 32% of
-vegetated land, and across 22% even when the test is made strict enough to allow for testing
-thousands of cells at once. The losses cluster exactly where farming depends on rain. Morocco,
-Algeria, Tunisia and Syria are the only countries with a significant national drying trend; Oman is
-the only one getting significantly wetter. National series cover every Arab
-League member, Western Sahara and Iran, so small countries such as Qatar and Bahrain, which have
-almost no vegetated cells, are included alongside Palestine and Lebanon.
+vegetated land, and across 22% when the test is made strict enough to allow for testing thousands
+of cells at once. The losses cluster exactly where farming depends on rain. Morocco, Algeria,
+Tunisia and Syria are the only countries with a significant national drying trend; Oman is the only
+one getting significantly wetter. The national series cover every Arab League member, Western
+Sahara and Iran, so small countries such as Qatar and Bahrain, with almost no vegetated cells, are
+included alongside Palestine and Lebanon.
 
 ![Drought by country](outputs/figures/country_spei_all.png)
 
 ![Response time of vegetation to the water balance](outputs/figures/response_time_map.png)
 
 The response-time map explains why short-term rainfall indices mislead. Outside the Nile valley
-and parts of Yemen, vegetation almost everywhere responds to 6 to 12 months of accumulated water
+and parts of Yemen, vegetation almost everywhere tracks 6 to 12 months of accumulated water
 balance. A wet month after a dry year does little; a dry month after a wet year does little harm.
+This matches the global finding that vegetation in dry biomes responds to drought over longer time
+scales than in humid ones, because deep roots and soil water carry plants through short dry spells
+(Vicente-Serrano et al., 2013).
 
 ## Can the results be trusted?
 
-The obvious test for a drought map is whether it matches what happened on the ground. The best
-long record available is national harvests.
+The obvious test for a drought map is whether it matches what happened on the ground. The best long
+record available is national harvests.
 
-**Harvests.** Spring conditions on cropland pick out the years in which wheat and barley
-production fell at least 15% below trend with an AUC of 0.85, where 0.5 is a coin toss and 1 is
-perfect (USDA estimates for nine countries, 207 country-years, each year predicted by a model that
-had never seen it): 0.98 in Syria, 0.97 in Iraq, 0.94 in Morocco, 0.93 in Algeria and 0.87 in
-Tunisia. The official FAO figures, which agree closely with the USDA where both exist, give 0.85
-on the 154 country-years they cover. Jordan remains out of reach (0.60): its rain-fed barley is
-scattered over nine small cropland cells and its losses are erratic. One finding surprised me.
-Scored against *yield*, the standard measure, the same signal looks much weaker (0.77). In a drought, many farmers in the region do not
-harvest a failed crop at all; they graze it or abandon it. Yield, measured only on harvested land,
-never sees those fields. Production does.
+**Harvests.** Spring conditions on cropland pick out the years in which wheat and barley production
+fell at least 15% below trend with an AUC of 0.85, where 0.5 is a coin toss and 1 is perfect. That
+is on USDA estimates for nine countries, 207 country-years, with each year predicted by a model that
+had never seen it: 0.98 in Syria, 0.97 in Iraq, 0.94 in Morocco, 0.93 in Algeria and 0.87 in
+Tunisia. The official FAO figures, which agree closely with the USDA where both exist, give 0.85 on
+the 154 country-years they cover. Jordan remains out of reach (0.60): its rain-fed barley is
+scattered over nine small cropland cells and its losses are erratic.
+
+One finding surprised me. Scored against *yield*, the standard measure, the same signal looks much
+weaker (0.77). In a drought, many farmers in the region do not harvest a failed crop at all; they
+graze it or abandon it. Yield, measured only on harvested land, never sees those fields. Production
+does.
 
 ![Spring conditions and harvest losses](outputs/figures/validation_harvest.png)
 
-**Independent data.** The hidden-drought ranking holds when an entirely different climate dataset
-(ERA5-Land) replaces the original (Spearman ρ = 0.80). The storage trends agree across the three
+**Independent data.** The hidden-drought ranking holds when an entirely different climate dataset,
+ERA5-Land, replaces the original (Spearman ρ = 0.80). The storage trends agree across the three
 centres that process GRACE data (CSR, GFZ and JPL).
 
-**Missing data, and a new way to fill it.** Satellites miss months: cloudy scenes for vegetation,
-and an 11-month gap between the two GRACE missions in 2017–18. Rather than pick a gap-filling
-method on faith, I hid real observations in the same shapes as the real gaps and asked each method
-to put them back, among them the techniques recommended by the most recent comparison for GRACE
-(Lecomte et al., 2024). None of the published methods uses the one thing we know for certain about
-stored water: it changes by what rain brings in and evaporation takes out. So I built a method that
-does. The *water-balance bridge* adds up rainfall minus evaporation across the gap, starting from
-the last observed month and arriving exactly on the next one. Averaged with the best published
-reconstruction, it cuts the error over the 11-month gap by 22% (1.06 cm against 1.35), and it wins
-in every gap position tested. Every filled value is flagged, and the measured error of each fill
-is built into the uncertainty ranges in the table above.
+**Missing data.** Satellites miss months: cloudy scenes for vegetation, and an 11-month gap between
+the two GRACE missions in 2017–18. Rather than pick a gap-filling method on faith, I hid real
+observations in the same shapes as the real gaps and asked each method to put them back, including
+the techniques recommended by the most recent comparison for GRACE (Lecomte et al., 2024). The
+water-balance bridge, averaged with the best published reconstruction, put them back best, and it
+won in every gap position tested (1.06 cm against 1.35 over the 11-month gap). Every filled value is
+flagged, and the measured error of each fill is built into the uncertainty in the table above.
 
 ![Gap-filling benchmark](outputs/figures/gapfill_benchmark.png)
 
@@ -174,23 +205,24 @@ is built into the uncertainty ranges in the table above.
 under every test I ran. Single cells, SPEI values in true desert and the smaller entries in the
 water bill are less certain, and the choice of reference period shifts the ranking of individual
 cells. Water storage comes from satellites that see about 3° at a time, so it is measured for
-countries, never for single cells. An independent irrigation map from 2010 does not confirm the
-hidden-drought cells, probably because it predates much of the expansion of desert centre-pivot
-farming.
+countries, never for single cells. An irrigation map from 2010 does not confirm the hidden-drought
+cells, probably because it predates much of the spread of centre-pivot farming in the desert, and
+the drying trends in the Maghreb are, if anything, understated: recent years there are drier than
+any year in the reference period, and the index cannot go lower than its floor.
 
 ## What should change
 
 **For ministries of water and agriculture.** A drought's cost should include the water it takes
 from storage, not only the crops it destroys. In Iraq and Syria, droughts have permanently lowered
 groundwater and reservoir levels, and a drought plan that ignores this underestimates every future
-drought. Iraq's exposure is largely decided upstream, which makes drought-sharing agreements on
-the Tigris and Euphrates as important as any measure inside the country. In Morocco and Algeria,
-where the current drought has already cost about as much as Morocco's entire dam capacity, groundwater
-use in the irrigated zones identified here is best measured and managed now, before the next dry
-spell forces the issue.
+drought. Iraq's exposure is largely decided upstream, which makes drought-sharing agreements on the
+Tigris and Euphrates as important as any measure inside the country. In Morocco and Algeria, where
+the current drought has already cost about as much as Morocco's entire dam capacity, groundwater use
+in the irrigated zones identified here is best measured and managed now, before the next dry spell
+forces the issue.
 
 **For drought monitoring services.** Greenness alone gives a false all-clear in irrigated areas.
-The hidden-drought places need a water-use or storage indicator beside the vegetation
+The irrigated hidden-drought areas need a water-use or storage indicator beside the vegetation
 index. Bulletins would also match vegetation far better with 6- to 12-month indices than with the
 1- to 3-month indices most use today. And crop losses should be reported as production, not yield.
 
@@ -203,40 +235,56 @@ harvests, so triggers need to be built on water supply instead.
 
 * **Ground truth for the water bill.** Well levels and reservoir records from national agencies,
   starting with Morocco, Jordan and Iraq, would test the storage losses directly.
-* **Sharper eyes for small countries.** The 0.25° grid now maps Palestine, Lebanon and Jordan
-  cell by cell; Sentinel-2 and WaPOR at 100 m or finer would resolve single irrigation schemes
-  and the Gulf states.
-* **A current irrigation map** to confirm or reject each hidden-drought cell.
+* **Sharper eyes for small countries.** The 0.25° grid now maps Palestine, Lebanon and Jordan cell
+  by cell; Sentinel-2 and WaPOR at 100 m or finer would resolve single irrigation schemes and the
+  Gulf states.
+* **A current irrigation map** to confirm or reject each hidden-drought area.
 * **Provincial harvest data**, so that the harvest test moves from countries to the scale at which
   aid is targeted.
 * **A living product.** Every step can be rerun as new satellite data arrive each month, turning
   this study into a regional monitoring service.
 
-## Data and methods
+## Data
 
-Built in Google Earth Engine from MODIS, CHIRPS, TerraClimate, GRACE/GRACE-FO (JPL mascons) and
-FAO WaPOR v3, with ERA5-Land, GFSAD, FAOSTAT and USDA used for validation; map outlines from Natural
-Earth. Everything is computed on a 0.25° grid; the earlier 1° inputs are kept in `data/grid_1deg/`
-for comparison. All inputs, code and outputs are in this repository. The full methods, every check, the
-limits, and how each choice compares with the published literature are in
+MODIS NDVI (screened with its quality flags), CHIRPS rainfall, TerraClimate, GRACE/GRACE-FO JPL
+mascons and FAO WaPOR, exported from Google Earth Engine. Everything is computed on a 0.25° grid;
+the earlier 1° inputs are kept in `data/grid_1deg/` for comparison. Harvests are the USDA
+Production, Supply and Distribution estimates, checked against FAOSTAT. All inputs, code and outputs
+are in this repository. Methods, checks, limits and their basis in the literature are in
 [docs/methods.md](docs/methods.md).
 
-The companion study,
-[mena-drought-early-warning](https://github.com/Inesgas/mena-drought-early-warning), turns the
-same data into forecasts one to six months ahead.
+The companion project, [mena-drought-early-warning](https://github.com/Inesgas/mena-drought-early-warning),
+turns these signals into forecasts one to six months ahead.
 
 ## References
 
+* AghaKouchak, A., Feldman, D., Hoerling, M., Huxman, T., Lund, J. (2015). Water and climate:
+  recognize anthropogenic drought. *Nature*, 524, 409–411.
+* Benjamini, Y., Hochberg, Y. (1995). Controlling the false discovery rate: a practical and powerful
+  approach to multiple testing. *Journal of the Royal Statistical Society B*, 57(1), 289–300.
+* Cook, B. I., Anchukaitis, K. J., Touchan, R., Meko, D. M., Cook, E. R. (2016). Spatiotemporal
+  drought variability in the Mediterranean over the last 900 years. *Journal of Geophysical
+  Research: Atmospheres*, 121, 2060–2074.
 * Joodaki, G., Wahr, J., Swenson, S. (2014). Estimating the human contribution to groundwater
   depletion in the Middle East, from GRACE data, land surface models, and well observations.
   *Water Resources Research*, 50. https://doi.org/10.1002/2013WR014633
+* Kelley, C. P., Mohtadi, S., Cane, M. A., Seager, R., Kushnir, Y. (2015). Climate change in the
+  Fertile Crescent and implications of the recent Syrian drought. *Proceedings of the National
+  Academy of Sciences*, 112(11), 3241–3246.
 * Kogan, F. N. (1995). Application of vegetation index and brightness temperature for drought
   detection. *Advances in Space Research*, 15(11).
 * Lecomte, H., Rosat, S., Mandea, M. (2024). Gap filling between GRACE and GRACE-FO missions:
   assessment of interpolation techniques. *Journal of Geodesy*, 98, 107.
+* Rodell, M., Famiglietti, J. S., Wiese, D. N., Reager, J. T., Beaudoing, H. K., Landerer, F. W.,
+  Lo, M.-H. (2018). Emerging trends in global freshwater availability. *Nature*, 557, 651–659.
+* Van Loon, A. F., Gleeson, T., Clark, J., et al. (2016). Drought in the Anthropocene. *Nature
+  Geoscience*, 9, 89–91.
 * Vicente-Serrano, S. M., Beguería, S., López-Moreno, J. I. (2010). A multiscalar drought index
   sensitive to global warming: the Standardized Precipitation Evapotranspiration Index. *Journal
   of Climate*, 23(7).
+* Vicente-Serrano, S. M., Gouveia, C., Camarero, J. J., et al. (2013). Response of vegetation to
+  drought time-scales across global land biomes. *Proceedings of the National Academy of
+  Sciences*, 110(1), 52–57.
 * Voss, K. A., Famiglietti, J. S., Lo, M., de Linage, C., Rodell, M., Swenson, S. C. (2013).
   Groundwater depletion in the Middle East from GRACE with implications for transboundary water
   management in the Tigris-Euphrates-Western Iran region. *Water Resources Research*, 49(2).
