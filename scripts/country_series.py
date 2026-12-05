@@ -107,7 +107,7 @@ def plot(t=None, yr=None):
     cb = fig.colorbar(plt.cm.ScalarMappable(norm=norm, cmap=cmap), cax=cax, orientation="horizontal",
                       ticks=[-2, -1, 0, 1, 2])
     cb.outline.set_visible(False); cb.ax.tick_params(length=0, labelsize=8.5)
-    cb.set_label("annual mean SPEI-12 (brown: drier than the 2001–2020 normal)", fontsize=9)
+    cb.set_label("December SPEI-12, the water balance of each calendar year (brown: drier than the 2001–2020 normal)", fontsize=9)
     fig.text(0.012, 0.965, "Twenty-four years of drought, country by country", fontsize=15, fontweight="semibold",
              color=INK)
     fig.text(0.012, 0.935, "Inputs averaged over each country's borders at 5 km (CHIRPS, TerraClimate). "
@@ -120,16 +120,16 @@ def main():
     df = indices.add_detrended_vci(indices.add_indices(load()))
     rows = []
     for c, g in df.groupby("country"):
-        a = g.groupby("year").spei_12.mean().dropna()
+        a = g[g.month == 12].groupby("year").spei_12.mean().dropna()   # calendar-year water balance, no overlap
         rows.append({"country": c, "spei12_trend_per_decade": round(theilslopes(a.values, a.index)[0] * 10, 2),
                      "trend_p": round(kendalltau(a.index, a.values).pvalue, 3),
                      "drought_months_2001_2024": int((g.spei_12 <= -1).sum()),
-                     "worst_year": int(g.groupby("year").spei_12.mean().idxmin()),
+                     "worst_year": int(a.idxmin()),
                      "vegetation_drought_share": round((g.vci_dt < 0.35).mean(), 2),
                      "mean_rain_mm_yr": round(g.groupby("year").rainfall.sum().mean())})
     t = pd.DataFrame(rows).set_index("country").reindex([c for c in ORDER if c in set(df.country)])
     t.to_csv(TAB / "country_series_summary.csv")
-    yr = df.groupby(["country", "year"]).spei_12.mean().unstack().reindex(t.index)
+    yr = df[df.month == 12].groupby(["country", "year"]).spei_12.mean().unstack().reindex(t.index)
     yr.round(2).to_csv(TAB / "country_spei12_by_year.csv")
     plot(t, yr)
     print(t.to_string())

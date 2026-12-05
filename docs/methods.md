@@ -19,8 +19,22 @@ Country totals use each cell's area and land fraction. The export is documented 
 
 ## Notes on the hidden-drought cells
 
+**What the test does and does not show.** The null hypothesis is that a cell stays green in dry
+months as often as vegetated land in the region does. A cell rejects it whenever its vegetation is
+decoupled from the season's water balance. Irrigation is one reason; others are rainfall so ample
+that a dry spell never runs it short, natural vegetation fed by springs or shallow groundwater, and
+noise. So the significant cells are grouped into areas (cells touching at a side or corner), and
+each area is checked against the water it uses beyond rainfall (median WaPOR evapotranspiration
+minus CHIRPS rainfall, 2018–2024; `outputs/tables/hidden_drought_areas.csv`). The 378 cells form 101
+areas. In 32 areas (178 cells) the land uses more than 100 mm a year beyond its rain, as irrigated
+land or wetland does; in 23 (32 cells) between 0 and 100 mm, typical of irrigated fields that fill
+only part of a 25 km cell, as in the Kerman pistachio belt; in 46 (168 cells) no more than falls on
+it. In hyper-arid cells, such as the Nile valley, a "dry month" is a statement about very little
+rain, and the test there only confirms that the vegetation does not depend on it.
+
 378 cells pass the significance test (binomial test against the regional rate, with the number of
-dry months reduced for autocorrelation and a 10% false-discovery rate). 91 are in Egypt: 39 in the
+dry months reduced for autocorrelation and a 10% false-discovery rate; Benjamini and Hochberg,
+1995). 91 are in Egypt: 39 in the
 Delta and 52 along the valley from Aswan to Fayoum. 150 are in Iran: the Caspian lowlands of
 Gilan, Mazandaran and Golestan (61), the Tehran–Qazvin plain (25), the Kerman–Rafsanjan pistachio
 belt and Jiroft (about 20), the irrigated Zagros valleys west of Isfahan, the Marvdasht plain of
@@ -105,8 +119,8 @@ fields: DINEOF, a Whittaker smoother and singular spectrum analysis. For GRACE I
 
 Every filled value is flagged. The filling error found in the benchmark is added to the ledger's
 uncertainty wherever a drought's low point or baseline falls in a filled month. Filling changes
-little: most ledger figures move by less than 3 km³. Iran 2021–23 moves by 9 km³, and Saudi Arabia
-2021, already within its uncertainty, by 10. It does make two droughts in the mission gap
+little: most ledger figures move by less than 3 km³. Iran 2021–23 moves by 11 km³ and Iran's short
+drought of winter 2023–24 by 8. It does make two droughts in the mission gap
 measurable, Egypt 2018 and Iran 2018. Both are within their uncertainty, so I do not report them
 as losses
 (`outputs/tables/gapfill_effect_on_ledger.csv`).
@@ -187,7 +201,7 @@ comparison.
 **A second climate dataset (ERA5-Land).** I recomputed SPEI from ERA5-Land precipitation and
 temperature (Hargreaves reference ET), both at their native 0.25°. Over vegetated cells, monthly
 SPEI-12 agrees with the main version at ρ = 0.67, and the direction of the 2001–2024 trend agrees
-in 79% of cells. Over the whole region agreement is 0.65. Where they part, the reason is rainfall
+in 78% of cells. Over the whole region agreement is 0.65. Where they part, the reason is rainfall
 itself: in hyper-arid cells, CHIRPS and ERA5-Land disagree about rare rain events (ρ = 0.61 for
 12-month rainfall). Desert SPEI values should be read with that in mind. The hidden-drought
 ranking changes little with ERA5-Land (ρ = 0.80; 13 of the top 30 cells kept, a stricter test at
@@ -205,12 +219,29 @@ test.
 
 **GRACE uncertainty and other solutions.** The CSR, GFZ and JPL spherical-harmonic solutions give
 the same long-term trends as the JPL mascons over 2002–2016. Iran ranges from −16 to −21 km³/yr,
-Saudi Arabia from −12 to −16, Iraq from −5.3 to −5.8 and Algeria from −4.4 to −6.2. The ± values
-in the ledger use the mascon uncertainties: errors are linked within one ~3° mascon and
-independent between mascons. All droughts in the table are more than twice their uncertainty.
-Saudi Arabia 2021 (2 ± 10 km³) and Tunisia 2021 (2 ± 2 km³) are not, so I do not report them as
-storage losses. Sudan 2021–22 (24 ± 9 km³) and Mauritania 2019–22 (11 ± 5 km³) clear the bar but
-were refilled within two years by the Sahel's wet seasons, and are left out of the README table.
+Saudi Arabia from −12 to −16, Iraq from −5.3 to −5.8 and Algeria from −4.4 to −6.2.
+
+**How a drawdown is measured.** The drawdown is the mean storage of the three months before a
+drought minus the lowest three-month average from its start to three months after its end, less
+the decline the country's long-term trend would have produced over that time. Taking the lowest
+value of a noisy series makes any loss look larger than it is, and the longer the drought, the
+larger the effect: with monthly errors of 2–7 km³ per country, the lowest single month overstated
+the losses by up to a fifth. Averaging three months reduces the effect; what remains was estimated
+by simulating the estimator on pure noise of each country's size and subtracted
+(`selection_bias_km3` in `outputs/tables/validation_ledger_uncertainty.csv`; 2–7 km³). The ± values
+come from the same simulation, with errors linked within one ~3° mascon and independent between
+mascons, plus the gap-filling error where it applies. All droughts in the table are more than twice
+their uncertainty. Saudi Arabia 2021 and Tunisia 2021 are not, so I do not report them as storage
+losses. Sudan 2021–22 (13 ± 4 km³) clears the bar but was refilled within two years by the Sahel's
+wet seasons, and is left out of the README table, as is Iran's four-month drought of winter
+2023–24 (19 ± 5 km³), which falls inside the larger decline that followed 2021–23.
+
+**Iran and the Caspian Sea.** The JPL mascons treat the Caspian as land, and its level has been
+falling. Mascons along Iran's northern coast therefore mix the sea's loss with the land's. North of
+35.5°N, Iran loses 1.6 cm of water a year; south of it, 1.0 cm. Part of the northern excess is the
+heavily pumped aquifers of Tehran, Qazvin and Mashhad, and part is likely the sea; the satellites
+cannot separate the two. South of 35.5°N alone, Iran loses 11 km³ a year, against 18 km³ for the
+whole country. Iran's ledger entries carry the same caveat.
 
 ## Sensitivity to my own choices
 
@@ -218,9 +249,17 @@ Moving the dry and green thresholds (SPEI-6 from −0.8 to −1.3, VCI from 0.4 
 hidden-drought ranking nearly unchanged (ρ ≥ 0.94, 20–24 of the top 30 cells kept). The
 reference period matters more. Using 2001–2015 or 2006–2024 instead of 2001–2020 gives ρ = 0.71,
 with only 11–16 of the top 30 cells kept, so individual cells should not be over-read. The ledger
-events survive almost every event definition I tried. Their size moves within a range: Iraq 2008
-7–25 km³ (and too short to count as an event under the strictest definition), Iran 2021–23 66–89
-km³, Algeria 2020–24 42–52 km³, Morocco 28–29 km³ (`outputs/tables/sensitivity_*.csv`).
+events survive almost every event definition I tried. Before the noise correction, their size moves
+within a range: Iraq 2008 9–23 km³ (and too short to count as an event under the strictest
+definition), Iran 2021–23 49–74 km³, Algeria 2020–24 32–42 km³, Morocco 25 km³ under every definition
+(`outputs/tables/sensitivity_*.csv`).
+
+**Trends.** Trends are tested on December SPEI-12, the standardised water balance of each calendar
+year, with the Mann–Kendall test and Theil–Sen slopes. Averaging the twelve monthly SPEI-12 values
+of a year instead would share half of each year's months with the year before and make the test
+far too confident. At p < 0.05, 32% of vegetated land dried significantly; controlling the
+false-discovery rate at 10% across all cells (Benjamini and Hochberg, 1995), which allows for
+testing four thousand cells at once, 22% did, and 1% got wetter.
 
 **In brief.** The regional patterns hold up, and so do the trends and the large storage losses.
 Single-cell values, desert SPEI and the smaller ledger entries are not. This is an open,
@@ -265,8 +304,11 @@ things have not been done for MENA:
   farmland abandoned during the conflict, not only drought.
 * **GRACE mascons are about 3° across.** Country totals are meaningful; single cells are not, and
   I found no cell-level relationship between the green-through-drought share and GRACE trends.
-  Countries with less than ten square degrees of land are left out of the ledger. Northern Iran's totals may include
-  some leakage from the shrinking Caspian Sea.
+  Countries with less than ten square degrees of land are left out of the ledger. Iran's totals
+  include some leakage from the shrinking Caspian Sea (see *GRACE uncertainty* above).
+* **Empirical standardisation saturates.** SPEI and SPI are ranked against 20 reference years, so a
+  year drier than any in the reference takes the same value (−2.75) however extreme it is. The
+  Maghreb's recent years sit at that floor, so trend slopes there understate the real change.
 * **"Drought" in the ledger is meteorological** (SPEI-12). The storage loss comes from less
   recharge and from more pumping; GRACE cannot separate the two.
 * **TerraClimate reference evapotranspiration is a model product at about 4 km**, and CHIRPS is
@@ -326,6 +368,8 @@ notebooks/02_validation_export.ipynb
   of Digital Earth*, 4(5), 365–386.
 * Beckers, J.-M., Rixen, M. (2003). EOF calculations and data filling from incomplete
   oceanographic datasets. *Journal of Atmospheric and Oceanic Technology*, 20(12), 1839–1856.
+* Benjamini, Y., Hochberg, Y. (1995). Controlling the false discovery rate: a practical and powerful
+  approach to multiple testing. *Journal of the Royal Statistical Society B*, 57(1), 289–300.
 * Cawley, G. C., Talbot, N. L. C. (2010). On over-fitting in model selection and subsequent
   selection bias in performance evaluation. *Journal of Machine Learning Research*, 11, 2079–2107.
 * Eilers, P. H. C. (2003). A perfect smoother. *Analytical Chemistry*, 75(14), 3631–3636.

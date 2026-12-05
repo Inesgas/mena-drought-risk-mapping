@@ -11,7 +11,7 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-from scipy.stats import spearmanr
+from scipy.stats import spearmanr, theilslopes
 from sklearn.metrics import roc_auc_score
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -294,8 +294,8 @@ def era5(df):
     rain_agree = d[["z_rainfall", "z_e_pr"]].corr(method="spearman").iloc[0, 1]
     gs = hd.green_through_drought(d, veg, spei_col="e_spei_6").green_share
     m = pd.concat([summ.green_share, gs], axis=1, keys=["main", "era5"]).loc[veg].dropna()
-    ann = d.groupby(["cell_id", "year"]).e_spei_12.mean().reset_index()
-    sl = ann.dropna().groupby("cell_id").apply(lambda q: np.polyfit(q.year, q.e_spei_12, 1)[0] * 10)
+    ann = d[d.date.dt.month == 12][["cell_id", "year", "e_spei_12"]]   # as in the main trend: December SPEI-12
+    sl = ann.dropna().groupby("cell_id").apply(lambda q: theilslopes(q.e_spei_12, q.year)[0] * 10)
     tr = pd.concat([summ.spei12_trend_per_decade, sl], axis=1, keys=["main", "era5"]).dropna()
     trv = tr.loc[tr.index.isin(veg)]
     res = pd.DataFrame([{"check": "monthly SPEI-12, CHIRPS+TerraClimate vs ERA5-Land (Spearman, all cell-months)", "value": round(agree, 2)},
@@ -356,8 +356,23 @@ def grace(df):
     fe = fe * (chk.rmse_chosen_on_others / chk.rmse_chosen_on_all)
     fill_err = led.country.map(fe).fillna(0)
     led["fill_1sigma_km3"] = (fill_err * np.sqrt(led.low_month_filled.astype(float) + led.filled_share_before ** 2)).round(1)
-    led["drawdown_1sigma_km3"] = np.sqrt(2 * led.country.map(sig) ** 2 + led.fill_1sigma_km3 ** 2).round(1)
-    led["clear_of_noise_2sigma"] = led.drawdown_beyond_trend_km3 > 2 * led.drawdown_1sigma_km3
+    # Noise in the estimator itself: the mean of the months before minus the lowest three-month
+    # average found in the search window. Simulated with independent monthly errors of the
+    # country's size; the mean is the bias that choosing the lowest value adds, the spread its error.
+    rng = np.random.default_rng(0)
+    bias, spread = [], []
+    for e in led.itertuples():
+        z = rng.standard_normal((4000, int(e.months_before) + int(e.months_searched) + 2))
+        before = z[:, :int(e.months_before)].mean(axis=1)
+        dur = z[:, int(e.months_before):]
+        ma3 = (dur[:, :-2] + dur[:, 1:-1] + dur[:, 2:]) / 3
+        est = before - ma3.min(axis=1)
+        bias.append(est.mean()); spread.append(est.std())
+    s_c = led.country.map(sig)
+    led["selection_bias_km3"] = (np.array(bias) * s_c).round(1)
+    led["drawdown_beyond_trend_debiased_km3"] = (led.drawdown_beyond_trend_km3 - led.selection_bias_km3).round(1)
+    led["drawdown_1sigma_km3"] = np.sqrt((np.array(spread) * s_c) ** 2 + led.fill_1sigma_km3 ** 2).round(1)
+    led["clear_of_noise_2sigma"] = led.drawdown_beyond_trend_debiased_km3 > 2 * led.drawdown_1sigma_km3
     led.to_csv(TAB / "validation_ledger_uncertainty.csv", index=False)
     trends = []
     main = ledger.trends(ledger.country_storage(pd.read_parquet(DATA / "mena_grace_2002_2024.parquet").pipe(lambda x: x[x.date < "2017-01-01"]), cells))

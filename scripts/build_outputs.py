@@ -15,7 +15,7 @@ from scipy.stats import kendalltau, theilslopes
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from mena_drought import hidden_drought as hd  # noqa: E402
-from mena_drought import gapfill, indices, ledger, quality  # noqa: E402
+from mena_drought import gapfill, grid as gridgeo, indices, ledger, quality  # noqa: E402
 from mena_drought.grid_maps import INK, MUTED, cell_map, style  # noqa: E402
 
 DATA, FIG, TAB = ROOT / "data", ROOT / "outputs" / "figures", ROOT / "outputs" / "tables"
@@ -63,6 +63,45 @@ def et_beyond_rain(wapor: pd.DataFrame, grid: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame({"wapor_et_mm_yr": et, "rain_mm_yr": rain, "et_beyond_rain_mm": et - rain}).round(1)
 
 
+def hidden_areas(summary: pd.DataFrame) -> pd.DataFrame:
+    """Group significant hidden-drought cells into areas (cells touching at a side or corner) and say
+    what the water use suggests. Neighbouring cells share their weather and often their water
+    source, so an area, not a cell, is the unit to count.
+
+    water_beyond_rain, from the median WaPOR evapotranspiration minus rainfall of the area's cells:
+      strong (over 100 mm a year)  the land uses water that did not fall on it: irrigation or wetland
+      some (0-100 mm)              mixed, or irrigated fields that fill only part of each cell
+      none (0 or less)             green without extra water: humid land, groundwater-fed natural
+                                   vegetation, or noise
+    """
+    sig = summary[summary.significant == True].copy()
+    step = gridgeo.step(summary)
+    key = {(int(np.floor(r.lon / step)), int(np.floor(r.lat / step))): r.cell_id for r in sig.itertuples()}
+    label, area = {}, 0
+    for start in key:
+        if key[start] in label:
+            continue
+        area += 1
+        stack = [start]
+        while stack:
+            i, j = stack.pop()
+            if (i, j) not in key or key[(i, j)] in label:
+                continue
+            label[key[(i, j)]] = area
+            stack += [(i + di, j + dj) for di in (-1, 0, 1) for dj in (-1, 0, 1) if di or dj]
+    sig["area"] = sig.cell_id.map(label)
+    agg = dict(cells=("cell_id", "size"), country=("country", lambda c: c.mode().iloc[0]),
+               lon=("lon", "mean"), lat=("lat", "mean"), green_share=("green_share", "median"))
+    if "et_beyond_rain_mm" in sig:
+        agg["et_beyond_rain_mm"] = ("et_beyond_rain_mm", "median")
+    out = sig.groupby("area").agg(**agg).sort_values("cells", ascending=False)
+    if "et_beyond_rain_mm" in out:
+        out["water_beyond_rain"] = np.select([out.et_beyond_rain_mm > 100, out.et_beyond_rain_mm > 0],
+                                             ["strong", "some"], "none")
+    out.round(2).to_csv(TAB / "hidden_drought_areas.csv")
+    return out
+
+
 def ledger_figure(storage, events, trends, led=None):
     """Small multiples: storage anomaly, its trend, drought spans, and the drawdown of each clear event."""
     show = ["Morocco", "Algeria", "Tunisia", "Libya", "Syria", "Iraq", "Iran", "Saudi Arabia"]
@@ -87,9 +126,10 @@ def ledger_figure(storage, events, trends, led=None):
         if clear is not None:
             for k, e in enumerate(clear[clear.country == c].sort_values("lowest_month").itertuples()):
                 low = pd.Timestamp(e.lowest_month)
-                y = st.set_index("month").km3_anom.get(low, np.nan)
+                y = st.set_index("month").km3_anom.rolling(3, center=True).mean().get(low, np.nan)
                 dx = -14 if k % 2 == 0 else 14
-                ax.annotate(f"−{e.drawdown_beyond_trend_km3:.0f} km³", (low, y), (dx, -15), textcoords="offset points",
+                km3 = getattr(e, "drawdown_beyond_trend_debiased_km3", e.drawdown_beyond_trend_km3)
+                ax.annotate(f"−{km3:.0f} km³", (low, y), (dx, -15), textcoords="offset points",
                             ha="center", fontsize=8, color="#7a2e1f", fontweight="semibold", zorder=5)
         ax.set_title(f"{c}", loc="left", fontsize=11)
         ax.text(1, 1.04, f"trend {slope:+.1f} km³/yr", transform=ax.transAxes, ha="right", fontsize=8.5, color=MUTED)
@@ -99,9 +139,9 @@ def ledger_figure(storage, events, trends, led=None):
         ax.margins(y=0.22)
     fig.suptitle("Water stored on land, by country (GRACE/GRACE-FO)", x=0.07, ha="left", y=0.995,
                  fontsize=14, fontweight="semibold", color=INK)
-    fig.text(0.07, 0.955, "km³ relative to each calendar month's 2002–2024 mean. Shaded: drought (country SPEI-12 ≤ −1 for "
-             "4+ months). Dashed: long-term trend. Red dots: months filled across gaps. Labels: drawdown beyond the trend, "
-             "where it exceeds twice its uncertainty.", fontsize=8.5, color=MUTED, ha="left")
+    fig.text(0.07, 0.968, "km³ relative to each calendar month's 2002–2024 mean. Shaded: drought (country SPEI-12 ≤ −1 for "
+             "4+ months). Dashed: long-term trend. Red dots: months filled across gaps.\nLabels: drawdown beyond the trend "
+             "to the lowest three-month average, corrected for noise, where it exceeds twice its uncertainty.", fontsize=8.5, color=MUTED, ha="left", va="top", linespacing=1.4)
     save(fig, "storage_and_droughts")
 
 
@@ -123,11 +163,19 @@ def main():
     # drought frequency and trends
     freq = df.groupby("cell_id").agg(met_drought_share=("spei_3", lambda s: (s <= -1).mean()),
                                      veg_drought_share=("vci_dt", lambda s: (s < 0.2).mean()))
-    ann = df.groupby(["cell_id", "year"]).agg(spei12=("spei_12", "mean")).reset_index()
+    # December SPEI-12 is the standardised water balance of the calendar year: one value per year and
+    # no overlap between years (an annual mean of monthly SPEI-12 shares half its months with the
+    # year before, which makes trend tests far too confident)
+    ann = df[df.month == 12][["cell_id", "year", "spei_12"]].rename(columns={"spei_12": "spei12"})
     tr = []
     for cid, g in ann.dropna().groupby("cell_id"):
         tr.append((cid, theilslopes(g.spei12, g.year)[0] * 10, kendalltau(g.year, g.spei12).pvalue))
     tr = pd.DataFrame(tr, columns=["cell_id", "spei12_trend_per_decade", "spei12_trend_p"]).set_index("cell_id")
+    # field significance: Benjamini-Hochberg across vegetated cells at a 10% false-discovery rate
+    pv = tr.spei12_trend_p[tr.index.isin(veg_ids)].sort_values()
+    ok = pv.to_numpy() <= 0.10 * np.arange(1, len(pv) + 1) / len(pv)
+    cut = pv.to_numpy()[ok].max() if ok.any() else -1
+    tr["spei12_trend_fdr"] = tr.index.isin(veg_ids) & (tr.spei12_trend_p <= cut)
     resp = hd.response_time(df, veg_ids, REF)
     green = hd.green_through_drought(df, veg_ids)
     summary = cells.join(freq, on="cell_id").join(tr, on="cell_id").join(resp, on="cell_id").join(green, on="cell_id")
@@ -138,6 +186,7 @@ def main():
     sig = hd.significance(df, green.dropna(subset=["green_share"]))
     summary = summary.join(sig[["dry_months_effective", "p_value", "significant"]], on="cell_id")
     summary.round(4).to_csv(TAB / "cell_summary.csv", index=False)
+    hidden_areas(summary)
     gpath = DATA / "mena_grace_2002_2024.parquet"
     raw = grid.assign(ndvi=grid.ndvi.mask(grid.ndvi_filled))  # completeness of what was observed, before filling
     comp = quality.completeness(raw[raw.cell_id.isin(cells.cell_id)], cells, pd.read_parquet(gpath) if gpath.exists() else None)
@@ -146,7 +195,7 @@ def main():
 
     veg = summary[summary.vegetated]
     map_figure("hidden_drought_map", veg, "green_share", "YlGnBu", plt.Normalize(0, 0.8),
-               "Where crops stay green through meteorological drought, 2001–2024",
+               "Where vegetation stays green through meteorological drought, 2001–2024",
                "share of dry months in which vegetation stayed green",
                "Dry month: SPEI-6 ≤ −1. Green: detrended VCI ≥ 0.5. Dots: significantly above the regional rate (binomial test, autocorrelation-adjusted, false-discovery rate 10%). Data: MODIS, CHIRPS, TerraClimate.",
                backdrop, dots=veg[veg.significant == True],
@@ -160,8 +209,9 @@ def main():
                ticks=[0, 1, 2, 3], ticklabels=["1", "3", "6", "12"])
     map_figure("spei_trend_map", summary, "spei12_trend_per_decade", "BrBG", plt.Normalize(-1.2, 1.2),
                "Change in the climatic water balance, 2001–2024", "SPEI-12 change per decade",
-               "Theil–Sen slope of annual mean SPEI-12 (CHIRPS rainfall minus TerraClimate reference evapotranspiration). Brown: drying.", backdrop,
-               extend="both")
+               "Theil–Sen slope of December SPEI-12, the water balance of each calendar year (CHIRPS, TerraClimate). "
+               "Dots: vegetated cells with a significant trend (Mann–Kendall, 10% false-discovery rate).",
+               backdrop, extend="both", dots=summary.loc[summary.spei12_trend_fdr.fillna(False).astype(bool), ["lon", "lat"]])
 
     if "et_beyond_rain_mm" in summary:
         map_figure("et_beyond_rain_map", veg, "et_beyond_rain_mm", "RdBu_r", plt.matplotlib.colors.TwoSlopeNorm(0, -400, 600),

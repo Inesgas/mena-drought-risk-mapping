@@ -52,6 +52,11 @@ def drought_events(spei: pd.DataFrame, threshold=-1.0, min_months=4) -> pd.DataF
 def ledger(storage: pd.DataFrame, events: pd.DataFrame, trend: pd.DataFrame | None = None) -> pd.DataFrame:
     """One row per drought: storage before, the low point, the drawdown, and how much returned two years later.
 
+    The low point is the lowest three-month average, not the lowest single month: picking the
+    minimum of noisy monthly values would make every drawdown look larger than it is. What noise
+    still adds through that choice is estimated and removed in scripts/validate.py
+    (selection_bias_km3), which needs the monthly GRACE uncertainty.
+
     Where a country's aquifers are in long-term decline, part of any drawdown would have happened anyway.
     drawdown_beyond_trend_km3 removes that background decline (the country's 2002-2024 linear trend),
     so it is the part of the loss that goes with the drought itself.
@@ -67,14 +72,18 @@ def ledger(storage: pd.DataFrame, events: pd.DataFrame, trend: pd.DataFrame | No
         after = s[(s.index > e.end + pd.DateOffset(months=21)) & (s.index <= e.end + pd.DateOffset(months=27))]
         if len(before) < 2 or len(during) < 3:
             continue
-        low_t = during.idxmin()
-        drawdown = before.mean() - during.min()
+        smooth = s.rolling(3, center=True, min_periods=3).mean().reindex(during.index).dropna()
+        if smooth.empty:
+            continue
+        low_t = smooth.idxmin()
+        drawdown = before.mean() - smooth.min()
         years_to_low = (low_t - (e.start - pd.DateOffset(months=2))).days / 365.25
         expected_loss = -slope.get(e.country, 0.0) * years_to_low
         beyond = drawdown - expected_loss
         rec = (after.mean() - during.min()) / drawdown if len(after) >= 2 and drawdown > 0 else np.nan
         used_before = fl.reindex(before.index)
         rows.append({"country": e.country, "start": e.start.date(), "end": e.end.date(), "months": e.months,
+                     "months_before": len(before), "months_searched": len(smooth),
                      "filled_share_before": round(float(used_before.mean()), 2),
                      "low_month_filled": bool(fl.get(low_t, False)),
                      "min_spei12": round(e.min_spei12, 2), "lowest_month": low_t.date(),

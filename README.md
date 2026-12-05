@@ -3,9 +3,9 @@
 ### Green fields, empty aquifers: what 24 years of satellite data reveal about the water each drought really costs
 
 In the summer of 2008, Iraq was in the grip of a severe drought. Its rivers ran low, its rain-fed
-wheat in the north failed, and the country drew 19 km³ of water from its soils, aquifers and
-reservoirs, nearly twice what the Mosul Dam holds when full. Two years later none of that water had
-come back.
+wheat in the north failed, and the country drew 16 km³ of water from its soils, aquifers and
+reservoirs, half as much again as the Mosul Dam holds when full. Two years later none of that water
+had come back.
 
 Almost none of this shows on a standard drought map. Those maps look for brown vegetation, and
 where farms are irrigated, vegetation stays green. The drought is still there; it has simply moved
@@ -17,24 +17,26 @@ combines satellite records of rainfall, vegetation and the weight of water store
 2001 to 2024, on a grid of 0.25° cells (about 25 km across), to answer three questions: **where is drought hidden, how much water has each
 drought cost, and can these answers be trusted?**
 
-![Where crops stay green through meteorological drought](outputs/figures/hidden_drought_map.png)
+![Where vegetation stays green through meteorological drought](outputs/figures/hidden_drought_map.png)
 
 ## Five things the satellites show
 
-**1. Close to 400 places stay green when they should be dry.** Across the region, 378 cells stay
-green through drought far more often than chance can explain. They read like a list of the
-region's breadbaskets: the Nile valley and Delta; the Caspian lowlands, the Tehran–Qazvin plain,
-the Kerman–Rafsanjan pistachio belt, the Zagros valleys and Khuzestan in Iran; Qassim, Ha'il,
-Tabuk and the Al-Ahsa oasis in Saudi Arabia; the Hauran and the Damascus Ghouta in Syria; and the
-Gezira scheme in Sudan.
+**1. About a hundred places stay green when they should be dry, and half of them are irrigated.**
+Across the region, 378 cells, grouped in 101 areas, stay green through drought far more often than
+chance can explain. In 32 of those areas, holding 178 cells, the land evaporates far more water than
+falls on it: the Nile valley and Delta, the Gezira scheme in Sudan, the southern marshes of Iraq,
+Golestan, Khuzestan and the Kerman pistachio belt in Iran, and the farms of Tabuk and Al-Ahsa in
+Saudi Arabia. Most of the others are not irrigated at all. The Caspian lowlands and the Zagros
+receive enough rain to stay green, the Jabal al-Akhdar in Libya lives on springs, and part of the
+Sudanese savanna is most likely noise.
 
-**2. Every major drought leaves a water debt, and some debts are never repaid.** Iran lost 66 km³ of
-stored water in the 2021–23 drought. Morocco has lost 28 km³ since 2019, more than all of its dams
-can hold. Iraq's 2008 loss never came back, and Syria's in 2014 barely did.
+**2. Every major drought leaves a water debt, and some debts are never repaid.** Iran lost 45 km³ of
+stored water in the 2021–23 drought. Morocco has lost 22 km³ since 2019, about as much as all of
+its dams can hold. Iraq's 2008 loss never came back, and Syria's in 2014 barely did.
 
 **3. The Maghreb is drying faster than anywhere else in the region.** The climatic water balance
-has fallen significantly over 79% of Morocco's vegetated land and 85% of Algeria's since 2001. Every year since 2021
-has been a drought year in Morocco, Algeria and Tunisia.
+has fallen significantly over 83% of Morocco's vegetated land and 93% of Algeria's since 2001. Every
+year since 2021 has been a drought year in Morocco, Algeria and Tunisia.
 
 **4. Irrigation is not one thing.** Farming fed by large dams, on the Nile and the Karun, rides
 out local drought. Mesopotamia uses almost as much water beyond its own rainfall, yet it collapses
@@ -51,42 +53,51 @@ The idea is simple. A month is *dry* when the climatic water balance, rainfall m
 demand, falls well below normal (SPEI-6 ≤ −1; Vicente-Serrano et al., 2010). Vegetation is *green*
 when it sits in the upper half of its own historical range (VCI ≥ 0.5; Kogan, 1995). On rain-fed
 land the two rarely coincide: when it is dry, vegetation browns. A place that stays green through
-dry month after dry month must be getting water from somewhere other than the sky.
+dry month after dry month is getting water from somewhere other than the season's rain: a river, an
+aquifer, a spring, or simply rain so plentiful that a dry spell never runs it short.
 
 For each of the 4,189 vegetated 0.25° cells in the region, I counted how often that happens and
 compared it with the regional rate, using a binomial test adjusted for the fact that dry months
-come in runs, with a 10% false discovery rate across the whole map. 378 cells pass. 150 are in
-Iran and 91 along the Nile; the rest are spread over Sudan, Saudi Arabia, Syria, Iraq, Libya,
-Jordan, Palestine and the Maghreb. Not all of them are farms. The 11 Libyan cells cover the Jabal
-al-Akhdar, an upland of forest and springs that holds its greenness on groundwater, not
-irrigation. About two dozen Sudanese cells on the Darfur–Kordofan border have no irrigation to
-explain them and are most likely noise in the vegetation record, a reminder that the test flags
-candidates, not certainties.
+come in runs, with a 10% false discovery rate across the whole map. 378 cells pass. Neighbouring
+cells share their weather and their water, so the honest unit is the area they form: 101 areas,
+17 of them with four cells or more. To tell irrigation from the rest, each area was checked against
+the water it actually uses (FAO WaPOR evapotranspiration minus rainfall). In 32 areas, holding 178
+cells, the land uses more than 100 mm a year beyond its rain, the signature of irrigation or
+wetland. In 46 areas, holding 168 cells, it uses no more than falls on it. The largest of these is
+the Caspian lowland, wet enough to stay green through a dry spell; others are the Zagros uplands,
+the Jabal al-Akhdar in Libya, an upland of forest and springs, and about two dozen Sudanese cells
+on the Darfur–Kordofan border that are most likely noise in the vegetation record. The test finds
+places where vegetation is cut loose from the rain; the water budget says which of them are
+irrigated.
 
 ## The water bill
 
 The GRACE and GRACE-FO satellites measure tiny changes in Earth's gravity as water moves through
 the ground, rivers and reservoirs. Summed over a country, they show how much stored water each
-drought consumed. For each drought, I subtracted the decline that was already under way, so that
-the numbers below are the drought's own cost:
+drought consumed. For each drought, I measured the fall from the three months before it to the
+lowest three-month average during it, corrected that low point for the noise in the measurements,
+and subtracted the decline that was already under way, so that the numbers below are the
+drought's own cost:
 
 | Drought | Water lost from storage, beyond the long-term decline | Back two years later |
 |---|---|---|
-| Iraq, 2008 | 19 ± 5 km³ | none |
-| Syria, 2008–09 | 8 ± 3 km³ | 55% |
-| Syria, 2014 | 11 ± 3 km³ | 13% |
-| Libya, 2021–22 | 13 ± 6 km³ | 94% |
-| Syria, 2021–22 | 16 ± 3 km³ | 29% |
-| Iraq, 2021–22 | 22 ± 5 km³ | too recent to tell |
-| Iran, 2021–23 | 66 ± 9 km³ | too recent to tell |
-| Morocco, 2019–24 | 28 ± 3 km³ | drought ongoing |
-| Algeria, 2020–24 | 42 ± 7 km³ | drought ongoing |
+| Iraq, 2008 | 16 ± 2 km³ | none |
+| Syria, 2008–09 | 6 ± 2 km³ | 57% |
+| Syria, 2014 | 8 ± 1 km³ | 15% |
+| Libya, 2021–22 | 7 ± 3 km³ | all |
+| Syria, 2021–22 | 12 ± 1 km³ | 32% |
+| Iraq, 2021–22 | 15 ± 2 km³ | too recent to tell |
+| Iran, 2021–23 | 45 ± 4 km³ | too recent to tell |
+| Morocco, 2019–24 | 22 ± 2 km³ | drought ongoing |
+| Algeria, 2020–24 | 26 ± 3 km³ | drought ongoing |
 
 ![Storage and droughts](outputs/figures/storage_and_droughts.png)
 
 Two patterns stand out. First, the droughts sit on top of a steady decline that is, in places,
 just as serious: Iran loses 19 km³ a year, Saudi Arabia 14, Algeria 7 and Libya 4, drought or no
-drought. Second, recovery is the exception. Libya refilled almost completely after 2022, but Iraq
+drought. Part of Iran's figure is probably the Caspian Sea, whose falling level the satellites
+cannot fully separate from the land beside it; south of 35.5°N, out of its reach, Iran still loses
+11 km³ a year. Second, recovery is the exception. Libya refilled completely after 2022, but Iraq
 after 2008 and Syria after 2014 and 2021–22 did not. In those countries, each drought permanently lowered the
 reserve that the next one would draw on.
 
@@ -107,9 +118,11 @@ and again in 2021–22.
 
 ![Change in the climatic water balance](outputs/figures/spei_trend_map.png)
 
-Between 2001 and 2024, the annual water balance fell significantly across 37% of vegetated land,
-and the losses cluster exactly where farming depends on rain. Morocco, Algeria, Tunisia and Syria
-are the only countries with a significant national drying trend. National series cover every Arab
+Between 2001 and 2024, the water balance of the calendar year fell significantly across 32% of
+vegetated land, and across 22% even when the test is made strict enough to allow for testing
+thousands of cells at once. The losses cluster exactly where farming depends on rain. Morocco,
+Algeria, Tunisia and Syria are the only countries with a significant national drying trend; Oman is
+the only one getting significantly wetter. National series cover every Arab
 League member, Western Sahara and Iran, so small countries such as Qatar and Bahrain, which have
 almost no vegetated cells, are included alongside Palestine and Lebanon.
 
@@ -172,7 +185,7 @@ from storage, not only the crops it destroys. In Iraq and Syria, droughts have p
 groundwater and reservoir levels, and a drought plan that ignores this underestimates every future
 drought. Iraq's exposure is largely decided upstream, which makes drought-sharing agreements on
 the Tigris and Euphrates as important as any measure inside the country. In Morocco and Algeria,
-where the current drought has already cost more than Morocco's entire dam capacity, groundwater
+where the current drought has already cost about as much as Morocco's entire dam capacity, groundwater
 use in the irrigated zones identified here is best measured and managed now, before the next dry
 spell forces the issue.
 
