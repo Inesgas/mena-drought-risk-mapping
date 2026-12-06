@@ -18,6 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from mena_drought import hidden_drought as hd  # noqa: E402
 from mena_drought import gapfill, grid, indices, ledger  # noqa: E402
+from mena_drought.credit import save_figure  # noqa: E402
 
 DATA, VAL, TAB, FIG = ROOT / "data", ROOT / "data" / "validation", ROOT / "outputs" / "tables", ROOT / "outputs" / "figures"
 FAO_NAMES = {"Iran (Islamic Republic of)": "Iran", "Syrian Arab Republic": "Syria"}
@@ -114,7 +115,7 @@ def yields(df):
         x.grid(axis="x" if x is bx else "y", color="#eeeae3", lw=0.6)
         x.set_axisbelow(True)
     bx.tick_params(axis="y", length=0)
-    fig.savefig(FIG / "validation_yields.png", dpi=170, bbox_inches="tight", facecolor="white"); plt.close(fig)
+    save_figure(fig, FIG / "validation_yields.png", dpi=170, bbox_inches="tight", facecolor="white"); plt.close(fig)
     return res
 
 
@@ -262,7 +263,7 @@ def harvest_losses(df):
     ax.legend(frameon=False, fontsize=8.5, loc="lower right")
     ax.spines[["top", "right"]].set_visible(False); ax.tick_params(axis="y", length=0)
     ax.grid(axis="x", color="#eeeae3", lw=0.6); ax.set_axisbelow(True)
-    fig.savefig(FIG / "validation_harvest.png", dpi=170, bbox_inches="tight", facecolor="white"); plt.close(fig)
+    save_figure(fig, FIG / "validation_harvest.png", dpi=170, bbox_inches="tight", facecolor="white"); plt.close(fig)
     return res
 
 

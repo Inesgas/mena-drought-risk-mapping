@@ -292,4 +292,17 @@ turns these signals into forecasts one to six months ahead.
 
 Further references are listed in [docs/methods.md](docs/methods.md).
 
-Ines Gasmi · [ines-gasmi.netlify.app](https://ines-gasmi.netlify.app)
+## Citation and reuse
+
+This work, including its methods, results, figures and text, was designed and carried out by
+Dr. Ines Gasmi. Reuse is welcome with credit; presenting it, or substantial parts of it, without
+attribution is not permitted under the licences below.
+
+Gasmi, I. (2026). *Hidden drought and the water ledger of the Middle East and North Africa*. GitHub repository, https://github.com/Inesgas/mena-drought-risk-mapping
+
+The text, figures and derived results are licensed under
+[Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/) (see
+[LICENSE-CONTENT.md](LICENSE-CONTENT.md)); the code is under the [MIT licence](LICENSE). Both
+require the copyright notice to be kept. Citation metadata is in [CITATION.cff](CITATION.cff).
+
+Dr. Ines Gasmi · [ines-gasmi.netlify.app](https://ines-gasmi.netlify.app)

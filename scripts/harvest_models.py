@@ -29,6 +29,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "scripts"))
 import validate as V  # noqa: E402
+from mena_drought.credit import save_figure  # noqa: E402
 
 warnings.filterwarnings("ignore")
 TAB, FIG = V.TAB, V.FIG
@@ -204,7 +205,7 @@ def plot():
     ax.legend(frameon=False, fontsize=8.5, loc="lower left")
     ax.spines[["top", "right"]].set_visible(False); ax.tick_params(axis="y", length=0)
     ax.grid(axis="x", color="#eeeae3", lw=0.6); ax.set_axisbelow(True)
-    fig.savefig(FIG / "validation_harvest_models.png", dpi=170, bbox_inches="tight", facecolor="white")
+    save_figure(fig, FIG / "validation_harvest_models.png", dpi=170, bbox_inches="tight", facecolor="white")
     plt.close(fig)
 
 

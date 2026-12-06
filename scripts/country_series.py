@@ -18,6 +18,7 @@ from scipy.stats import kendalltau, theilslopes
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from mena_drought import indices  # noqa: E402
+from mena_drought.credit import save_figure  # noqa: E402
 
 VAL, TAB, FIG = ROOT / "data" / "validation", ROOT / "outputs" / "tables", ROOT / "outputs" / "figures"
 plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 9})
@@ -112,7 +113,7 @@ def plot(t=None, yr=None):
              color=INK)
     fig.text(0.012, 0.935, "Inputs averaged over each country's borders at 5 km (CHIRPS, TerraClimate). "
              "* trend significant at p < 0.05 (Mann–Kendall); faded bars are not significant.", fontsize=9, color=MUTED)
-    fig.savefig(FIG / "country_spei_all.png", dpi=170, bbox_inches="tight", facecolor="white")
+    save_figure(fig, FIG / "country_spei_all.png", dpi=170, bbox_inches="tight", facecolor="white")
     plt.close(fig)
 
 

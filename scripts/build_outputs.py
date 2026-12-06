@@ -17,6 +17,7 @@ sys.path.insert(0, str(ROOT / "src"))
 from mena_drought import hidden_drought as hd  # noqa: E402
 from mena_drought import gapfill, grid as gridgeo, indices, ledger, quality  # noqa: E402
 from mena_drought.grid_maps import INK, MUTED, cell_map, style  # noqa: E402
+from mena_drought.credit import save_figure  # noqa: E402
 
 DATA, FIG, TAB = ROOT / "data", ROOT / "outputs" / "figures", ROOT / "outputs" / "tables"
 REF = (2001, 2020)
@@ -24,7 +25,7 @@ style()
 
 
 def save(fig, name):
-    fig.savefig(FIG / f"{name}.png", dpi=170, bbox_inches="tight", facecolor="white")
+    save_figure(fig, FIG / f"{name}.png", dpi=170, bbox_inches="tight", facecolor="white")
     plt.close(fig)
 
 

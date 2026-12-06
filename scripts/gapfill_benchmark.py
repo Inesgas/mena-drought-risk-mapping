@@ -13,6 +13,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from mena_drought import gapfill, indices, quality  # noqa: E402
+from mena_drought.credit import save_figure  # noqa: E402
 
 DATA, TAB, FIG = ROOT / "data", ROOT / "outputs/tables", ROOT / "outputs/figures"
 
@@ -125,7 +126,7 @@ def plot():
              "the water-balance bridge for gaps of one or two months, its average with the EOF-climate-SSA "
              "reconstruction for longer ones.",
              fontsize=8, color=MUTED, ha="left", wrap=True)
-    fig.savefig(FIG / "gapfill_benchmark.png", dpi=170, bbox_inches="tight", facecolor="white")
+    save_figure(fig, FIG / "gapfill_benchmark.png", dpi=170, bbox_inches="tight", facecolor="white")
     plt.close(fig)
 
 

@@ -447,4 +447,4 @@ TerraClimate (Abatzoglou et al., 2018), GRACE/GRACE-FO JPL mascons (Watkins et a
 WaPOR v3, country boundaries from US Department of State LSIB 2017, all accessed through Google
 Earth Engine. Map outlines: Natural Earth 1:50m (public domain).
 
-Ines Gasmi · [ines-gasmi.netlify.app](https://ines-gasmi.netlify.app)
+Dr. Ines Gasmi · [ines-gasmi.netlify.app](https://ines-gasmi.netlify.app)
