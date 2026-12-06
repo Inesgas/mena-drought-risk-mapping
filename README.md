@@ -60,7 +60,8 @@ Four parts of this study go beyond the standard toolkit, and each is tested rath
   every loss look bigger than it is. I measure the low point as a three-month average and remove
   the remaining bias by simulation, which shrank some earlier estimates by a third.
 * **A gap filler built on physics.** The year-long gap between the two GRACE missions is usually
-  bridged with statistics alone. The *water-balance bridge* carries storage across the gap with
+  bridged with statistical or machine-learning reconstructions, and occasionally with a full
+  hydrological model (Zhang et al., 2022). The *water-balance bridge* carries storage across the gap with
   rainfall minus evaporation and lands on the next real observation. Averaged with the best
   published reconstruction, it cuts the error over the gap by 22%.
 * **A test that separates irrigation from everything else.** Green-through-drought cells are found
@@ -289,6 +290,8 @@ turns these signals into forecasts one to six months ahead.
   Groundwater depletion in the Middle East from GRACE with implications for transboundary water
   management in the Tigris-Euphrates-Western Iran region. *Water Resources Research*, 49(2).
   https://doi.org/10.1002/wrcr.20078
+* Zhang, X., Li, J., Dong, Q., Wang, Z., Zhang, H., Liu, X. (2022). Bridging the gap between GRACE
+  and GRACE-FO using a hydrological model. *Science of the Total Environment*, 822, 153659.
 
 Further references are listed in [docs/methods.md](docs/methods.md).
 
