@@ -1,0 +1,4 @@
+test,n,spearman,p_value
+drought events: storage loss vs hidden drought,31,-0.0508,0.786
+drought events: storage loss vs drought exposure,31,0.415,0.0203
+"1-degree cells, yearly: next-year storage change vs hidden drought (SPEI-12 partialled, within cell)",4284,-0.0277,0.0697

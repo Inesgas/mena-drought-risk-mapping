@@ -280,12 +280,59 @@ things have not been done for MENA:
 * a low point measured so that noise does not inflate it: the lowest three-month average, with the
   remaining bias estimated by simulation and removed, which shrank the largest losses by about a
   third;
-* a physically based fill for the GRACE mission gap, the water-balance bridge, benchmarked against
-  the published methods on this region's own gaps;
+* a water-balance fill for the GRACE mission gap, simpler than the hydrological-model bridge of
+  Zhang et al. (2022), benchmarked against the published methods on this region's own gaps;
 * a regional map of where vegetation stays green through drought, tested for significance and read
   together with where water use exceeds rainfall. Together the two layers separate irrigation from
   humid land and springs, and groundwater-buffered agriculture from river-fed agriculture that
   inherits drought from upstream.
+* a counterfactual measure of the drought that irrigation hides from vegetation-based monitoring
+  (next section). Comparisons of irrigated and rain-fed cropland exist elsewhere; a cell-by-cell
+  rain-only counterfactual, validated out of sample and applied across the region, does not, as far
+  as I could find.
+
+The ledger builds on the storage-deficit approach of Thomas et al. (2014), and the low-point
+correction answers the bias from noise and trends shown by Gerdener et al. (2020).
+
+## Drought hidden by irrigation
+
+**Groups of cells.** Rain-fed: under 2% irrigated in GFSAD and evapotranspiration (WaPOR) no more than
+50 mm a year above CHIRPS rainfall; 2,234 vegetated cells. Watered: at least 15% irrigated, or more
+than 100 mm a year above rainfall; 1,017 cells. The 938 cells in between are reported separately.
+
+**Counterfactual.** A gradient-boosted classifier predicts whether detrended VCI is below 0.35 from
+climate only: SPEI-1, 3, 6 and 12, SPI-3 and 6, standardised soil moisture, maximum temperature and
+vapour-pressure deficit, the calendar month and its position relative to the wettest month, mean
+rainfall, aridity, rainfall seasonality and latitude. Nothing in it describes vegetation or land
+use. It is trained on rain-fed cells only.
+
+**Validation.** Five-fold cross-validation with 2° tiles as groups: AUC 0.80, Brier score 0.177
+(drought in 42% of cell-months). In months of meteorological drought it predicts drought 71.4% of
+the time; observed, 71.4%.
+
+**Hidden drought.** For each watered cell, in months with SPEI-12 ≤ −1: mean rain-only probability
+minus the observed drought frequency. Region and country values weight cells by their number of
+dry months; 90% intervals come from 2,000 bootstrap resamples of cells. Rain-fed cells, scored with
+their out-of-fold predictions, are the placebo.
+
+| Group | Cells | Observed | Rain only | Hidden (90% interval) |
+|---|---|---|---|---|
+| Rain-fed | 2,234 | 71.4% | 71.4% | −0.0 (−0.5 to 0.4) |
+| Mixed | 938 | 67.0% | 68.3% | 1.3 (0.7 to 1.9) |
+| Watered | 1,017 | 58.3% | 64.7% | 6.4 (5.6 to 7.2) |
+
+By months into meteorological drought, hidden drought is 6.3 points (1–3 months), 8.5 (4–6),
+6.4 (7–12), 5.0 (13–24) and 2.8 (over 24).
+
+**Tests that failed.** Hidden drought does not explain GRACE storage loss, either across the 31
+ledger droughts (Spearman −0.05, p = 0.79) or within 1° cells year by year with SPEI-12 partialled
+out (−0.03, p = 0.07). The 12-month storage change after onset could not be forecast from the
+storage anomaly before onset, rain-only exposure in the first three months or the storage trend:
+leave-one-drought-out errors of 17–20 km³ against 15 km³ for the mean of the other droughts.
+
+Script: `scripts/masked_drought.py`. Tables: `masked_drought_validation.csv`, `masked_drought_by_group.csv`,
+`masked_drought_by_country.csv`, `masked_drought_by_duration.csv`, `masked_drought_cells.csv`,
+`masked_drought_storage_tests.csv`, `masked_drought_water_bill_test.csv`, `masked_drought_trigger.csv`.
 
 ## How each choice stands against the literature
 
@@ -356,6 +403,7 @@ src/mena_drought/
     ledger.py          country storage from GRACE, drought events, drawdown and recovery
     grid.py            grid geometry (cell size, cell area)
     grid_maps.py       cell maps with borders traced from the grid
+    credit.py          author credit on every figure
 scripts/
     gapfill_benchmark.py  scores the gap-filling methods, records the choice and checks it
     build_outputs.py      main results
@@ -363,6 +411,7 @@ scripts/
     harvest_models.py     nested comparison of ten model families for the harvest check
     sensitivity.py        thresholds, reference period, event definition
     country_series.py     national series for every country
+    masked_drought.py     drought hidden by irrigation, storage tests, trigger effect
 notebooks/earth_engine_export_025.ipynb
 notebooks/01_earth_engine_export.ipynb
 notebooks/02_validation_export.ipynb
@@ -389,6 +438,8 @@ notebooks/02_validation_export.ipynb
 * Humphrey, V., Gudmundsson, L. (2019). GRACE-REC: a reconstruction of climate-driven water storage
   changes over the last century. *Earth System Science Data*, 11, 1153–1170.
   https://doi.org/10.5194/essd-11-1153-2019
+* Gerdener, H., Engels, O., Kusche, J. (2020). A framework for deriving drought indicators from the
+  Gravity Recovery and Climate Experiment (GRACE). *Hydrology and Earth System Sciences*, 24, 227–248.
 * Joodaki, G., Wahr, J., Swenson, S. (2014). Estimating the human contribution to groundwater
   depletion in the Middle East, from GRACE data, land surface models, and well observations.
   *Water Resources Research*, 50. https://doi.org/10.1002/2013WR014633
@@ -441,6 +492,9 @@ notebooks/02_validation_export.ipynb
   *Journal of Geophysical Research: Solid Earth*, 120, 2648–2671.
 * Yi, S., Sneeuw, N. (2021). Filling the data gaps within GRACE missions using singular spectrum
   analysis. *Journal of Geophysical Research: Solid Earth*, 126, e2020JB021227.
+* Thomas, A. C., Reager, J. T., Famiglietti, J. S., Rodell, M. (2014). A GRACE-based water storage
+  deficit approach for hydrological drought characterization. *Geophysical Research Letters*, 41,
+  1537–1545.
 * Zhang, X., Li, J., Dong, Q., Wang, Z., Zhang, H., Liu, X. (2022). Bridging the gap between GRACE
   and GRACE-FO using a hydrological model. *Science of the Total Environment*, 822, 153659.
 

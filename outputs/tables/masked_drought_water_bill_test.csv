@@ -1,0 +1,6 @@
+predictors,droughts,mae_km3,spearman
+none (mean of other droughts),27,15.014,
+exposure,27,17.369,-0.852
+pre,27,17.772,-0.822
+exposure + pre,27,19.467,-0.86
+exposure + pre + trend,27,20.218,-0.454

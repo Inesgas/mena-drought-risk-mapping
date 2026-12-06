@@ -37,7 +37,8 @@ stored water in the 2021–23 drought. Morocco has lost 22 km³ since 2019, abou
 dams can hold. Iraq's 2008 loss never came back, and Syria's in 2014 barely did.
 
 **3. The Maghreb is drying faster than anywhere else in the region.** The water balance of the
-year has fallen significantly over 83% of Morocco's vegetated land and 93% of Algeria's since 2001.
+year has fallen significantly over 83% of Morocco's vegetated land and 93% of Algeria's since 2001
+(63% and 81% once the test allows for checking thousands of cells at once).
 Every year since 2021 has been a drought year in Morocco, Algeria and Tunisia.
 
 **4. Irrigation is not one thing.** Farming fed by large dams, on the Nile and the Karun, rides out
@@ -50,24 +51,34 @@ to three-month rainfall deficits are looking at the wrong time scale.
 
 ## What is new here
 
-Four parts of this study go beyond the standard toolkit, and each is tested rather than assumed.
+I checked each part against the published literature. One result has no precedent I could find;
+the others build on earlier methods, and I say which.
 
-* **A drought water ledger.** GRACE storage has been used to measure long-term depletion in the
-  region (Voss et al., 2013; Joodaki et al., 2014; Rodell et al., 2018). Here it is turned into a
-  bill for each drought: the water drawn down beyond the decline already under way, its
-  uncertainty, and how much of it came back two years later.
-* **An honest measure of the low point.** Taking the lowest month of a noisy satellite series makes
-  every loss look bigger than it is. I measure the low point as a three-month average and remove
+* **Drought hidden by irrigation (new).** Studies that compare irrigated and rain-fed cropland show
+  that irrigation softens drought (for example in northern China; *Remote Sensing* 13, 1179, 2021).
+  Here the comparison is made cell by cell with a counterfactual: a model trained only on land
+  that receives no water beyond rainfall predicts how drought-stricken each watered cell would be on
+  rainfall alone. It gives the share of drought months that irrigation hides from satellite
+  monitoring, country by country, and shows that this protection fades as a drought lasts.
+* **A drought water ledger (an extension of earlier work).** GRACE storage deficits have measured
+  drought severity and recovery since Thomas et al. (2014), mostly for basins elsewhere; in this
+  region GRACE has mainly measured long-term depletion (Voss et al., 2013; Joodaki et al., 2014).
+  Here every drought in the region gets a bill: the water drawn down beyond the decline already
+  under way, its uncertainty, and how much came back after two years.
+* **An honest measure of the low point (a refinement).** Noise and trends bias GRACE drought
+  indicators (Gerdener et al., 2020). I measure the low point as a three-month average and remove
   the remaining bias by simulation, which shrank some earlier estimates by a third.
-* **A gap filler built on physics.** The year-long gap between the two GRACE missions is usually
-  bridged with statistical or machine-learning reconstructions, and occasionally with a full
-  hydrological model (Zhang et al., 2022). The *water-balance bridge* carries storage across the gap with
-  rainfall minus evaporation and lands on the next real observation. Averaged with the best
-  published reconstruction, it cuts the error over the gap by 22%.
-* **A test that separates irrigation from everything else.** Green-through-drought cells are found
-  with a significance test that allows for runs of dry months and for testing four thousand cells at
-  once. Each area is then checked against how much water it actually uses, so that a humid
-  hillside is not mistaken for an irrigation scheme.
+* **A gap filler built on the water balance (a variant).** The year-long gap between the two GRACE
+  missions is usually bridged with statistical or machine-learning reconstructions, and
+  occasionally with a full hydrological model (Zhang et al., 2022). The *water-balance bridge*
+  carries storage across the gap with rainfall minus evaporation and lands on the next real
+  observation. Averaged with the best published reconstruction, it cuts the error over the gap by
+  22% here.
+* **A test that separates irrigation from natural moisture (a combination of known tools).**
+  Greenness in dry months and evaporation above rainfall are both standard signs of irrigation.
+  Combined with a significance test that allows for runs of dry months and for testing four
+  thousand cells at once, they show that 46 of the 101 green-through-drought areas are humid
+  uplands or springs, not irrigation.
 
 ## How the hidden drought was found
 
@@ -144,6 +155,43 @@ Laid over the hidden-drought map, this reveals two very different kinds of irrig
 Nile and the Karun are fed by large dams that buffer them from local drought. Mesopotamia is just
 as thirsty but has no such buffer: when the rivers coming from upstream shrink, its vegetation
 collapses, as it did in 2008 and again in 2021–22.
+
+## How much drought irrigation hides
+
+![Drought hidden by irrigation](outputs/figures/masked_drought.png)
+
+Satellite drought monitoring reads vegetation. On irrigated land vegetation reports the water that
+was delivered, so a drought can be under way without the satellites showing it. To measure this, I
+trained a model on the 2,234 cells that receive no water beyond their rainfall: from the rainfall
+and water-balance anomalies of the past one to twelve months, soil moisture, heat, air dryness and
+the local climate, it predicts the chance that vegetation is in drought. Tested on 2° tiles it never
+saw, it separates drought from normal months with an AUC of 0.80, and in dry months it predicts
+drought 71% of the time, exactly as often as it occurs. Applied to the 1,017 cells that do receive
+extra water, it tells how often they would be in drought on rainfall alone.
+
+During meteorological drought (SPEI-12 ≤ −1), watered land is in drought 58% of the time; on
+rainfall alone it would be 65%. Irrigation hides 6.4 percentage points of drought months (90%
+interval 5.6–7.2). The same calculation on rain-fed land, where there is nothing to hide, gives
+zero (−0.5 to 0.4), which shows that the method does not invent the effect.
+
+The protection is very uneven. It is largest in Egypt (19 points), Saudi Arabia (14), Syria (13) and
+Iran (8), where water comes from the Nile, from fossil groundwater or from large dams. In Morocco
+and Algeria irrigated land fares no better than rain-fed land would in the same drought (−1 point,
+interval −3 to +1): their irrigation draws on reservoirs filled by the same rain that failed. Iraq,
+fed by rivers that shrink in the same droughts, gains only 4 points.
+
+The buffer also wears out. Four to six months into a meteorological drought, irrigation hides 8.5
+points of drought months; after two years, 2.8. Long droughts reach irrigated land in the end.
+
+Two consequences follow. A national drought trigger based on vegetation would have missed 40 of the
+173 drought months that rainfall alone implies in Saudi Arabia since 2002. And the drought that
+vegetation does not show still has to be paid for in water. I tested whether hidden drought
+explains the storage losses measured by GRACE, by drought event and year by year on the 1° grid.
+It does not (Spearman ρ = −0.05 across 31 droughts; −0.03 within cells): GRACE sees areas of a few
+hundred kilometres, where irrigated land is a small share. Nor could the storage cost of a drought
+be forecast when it begins: across 27 droughts, every predictor known at onset did worse than the
+average of the other droughts. Both results are kept in the tables, because knowing what the data
+cannot yet do matters as much as what they can.
 
 ## A region drying from the west
 
@@ -269,6 +317,10 @@ turns these signals into forecasts one to six months ahead.
 * Joodaki, G., Wahr, J., Swenson, S. (2014). Estimating the human contribution to groundwater
   depletion in the Middle East, from GRACE data, land surface models, and well observations.
   *Water Resources Research*, 50. https://doi.org/10.1002/2013WR014633
+* Effects of drought on vegetation productivity of farmland ecosystems in the drylands of northern
+  China (2021). *Remote Sensing*, 13(6), 1179. https://doi.org/10.3390/rs13061179
+* Gerdener, H., Engels, O., Kusche, J. (2020). A framework for deriving drought indicators from the
+  Gravity Recovery and Climate Experiment (GRACE). *Hydrology and Earth System Sciences*, 24, 227–248.
 * Kelley, C. P., Mohtadi, S., Cane, M. A., Seager, R., Kushnir, Y. (2015). Climate change in the
   Fertile Crescent and implications of the recent Syrian drought. *Proceedings of the National
   Academy of Sciences*, 112(11), 3241–3246.
@@ -278,6 +330,9 @@ turns these signals into forecasts one to six months ahead.
   assessment of interpolation techniques. *Journal of Geodesy*, 98, 107.
 * Rodell, M., Famiglietti, J. S., Wiese, D. N., Reager, J. T., Beaudoing, H. K., Landerer, F. W.,
   Lo, M.-H. (2018). Emerging trends in global freshwater availability. *Nature*, 557, 651–659.
+* Thomas, A. C., Reager, J. T., Famiglietti, J. S., Rodell, M. (2014). A GRACE-based water storage
+  deficit approach for hydrological drought characterization. *Geophysical Research Letters*, 41,
+  1537–1545.
 * Van Loon, A. F., Gleeson, T., Clark, J., et al. (2016). Drought in the Anthropocene. *Nature
   Geoscience*, 9, 89–91.
 * Vicente-Serrano, S. M., Beguería, S., López-Moreno, J. I. (2010). A multiscalar drought index

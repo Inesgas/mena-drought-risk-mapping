@@ -1,0 +1,2 @@
+rain_fed_cells,cell_months,auc,brier,drought_rate,observed_in_dry_months,predicted_in_dry_months
+2234,605379,0.8016,0.1774,0.4194,0.7144,0.7139
