@@ -1,14 +1,14 @@
-country,cells,observed,rain_only,hidden,lo90,hi90,regime
-Egypt,113,0.3609,0.5491,0.1881,0.1669,0.2107,buffered
-Saudi Arabia,85,0.5357,0.6757,0.14,0.1137,0.167,buffered
-Syria,30,0.5825,0.7158,0.1332,0.0804,0.1824,buffered
-Iran,322,0.5579,0.6336,0.0756,0.0621,0.0887,buffered
-Yemen,73,0.6118,0.6648,0.053,0.0267,0.0813,buffered
-Mauritania,6,0.5948,0.6447,0.0498,-0.0046,0.1074,no clear effect
-Libya,6,0.6204,0.6698,0.0495,-0.0867,0.191,no clear effect
-Iraq,88,0.5189,0.5623,0.0434,0.01,0.0748,buffered
-Tunisia,11,0.64,0.6805,0.0405,-0.0087,0.0926,no clear effect
-Oman,10,0.6193,0.6434,0.0241,-0.0272,0.075,no clear effect
-Sudan,142,0.5763,0.5921,0.0158,-0.0035,0.0342,no clear effect
-Morocco,82,0.7634,0.7542,-0.0092,-0.0289,0.0109,no clear effect
-Algeria,43,0.7857,0.7753,-0.0104,-0.0278,0.0079,no clear effect
+country,cells,tiles,in_support,observed,rain_only,hidden,lo90,hi90,regime
+Egypt,113,10,0.115,0.3609,0.5491,0.1881,0.1393,0.2452,outside training climate
+Saudi Arabia,85,14,0.5647,0.5357,0.6757,0.14,0.0939,0.2028,buffered
+Syria,30,8,1.0,0.5825,0.7158,0.1332,0.0672,0.2075,buffered
+Iran,322,37,0.8634,0.5579,0.6336,0.0756,0.0344,0.1181,buffered
+Yemen,73,11,0.7808,0.6118,0.6648,0.053,0.0137,0.0952,buffered
+Mauritania,6,3,1.0,0.5948,0.6447,0.0498,0.0083,0.0744,too few areas
+Libya,6,4,0.6667,0.6204,0.6698,0.0495,-0.1328,0.2013,too few areas
+Iraq,88,8,0.9318,0.5189,0.5623,0.0434,-0.0073,0.0975,no clear effect
+Tunisia,11,4,0.9091,0.64,0.6805,0.0405,-0.0601,0.113,too few areas
+Oman,10,5,0.5,0.6193,0.6434,0.0241,-0.0406,0.088,no clear effect
+Sudan,142,14,0.9014,0.5763,0.5921,0.0158,-0.038,0.0928,no clear effect
+Morocco,82,10,1.0,0.7634,0.7542,-0.0092,-0.0643,0.0511,no clear effect
+Algeria,43,7,0.9767,0.7857,0.7753,-0.0104,-0.045,0.0188,no clear effect

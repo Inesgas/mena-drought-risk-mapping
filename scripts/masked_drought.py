@@ -15,7 +15,12 @@ Steps
 2. Counterfactual model trained on rain-fed cells only, checked by spatial cross-validation on 2°
    tiles, so no tile is predicted by a model that saw it.
 3. Hidden drought in watered cells during meteorological drought (SPEI-12 <= -1): rain-only drought
-   probability minus observed drought, with a cell bootstrap. Rain-fed cells serve as a placebo.
+   probability minus observed drought. Intervals resample whole 2° tiles, because neighbouring
+   cells share their weather. On rain-fed cells the same calculation is a calibration check, and
+   the mixed cells give a dose-response check.
+   Watered cells whose climate (annual rainfall, aridity) lies outside the 1st-99th percentile of
+   the rain-fed cells are flagged: there the model extrapolates, and results are reported both
+   with and without them.
 4. How the effect changes with the length of the meteorological drought.
 5. Two tests of whether hidden drought explains GRACE storage loss (by drought event, and on the
    1° grid), and the effect on a vegetation-based national trigger.
@@ -102,9 +107,13 @@ def counterfactual(df: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
 
 
 def hidden(per: pd.DataFrame, rng, n=2000) -> tuple[float, float, float]:
-    """Cell-weighted hidden share and its 90% bootstrap interval (cells resampled)."""
+    """Cell-weighted hidden share and its 90% interval, resampling whole 2° tiles."""
     est = np.average(per.p - per.o, weights=per.n)
-    bs = [np.average((s := per.iloc[rng.integers(0, len(per), len(per))]).p - s.o, weights=s.n) for _ in range(n)]
+    by_tile = [g for _, g in per.groupby("tile")]
+    bs = []
+    for _ in range(n):
+        s = pd.concat([by_tile[i] for i in rng.integers(0, len(by_tile), len(by_tile))])
+        bs.append(np.average(s.p - s.o, weights=s.n))
     lo, hi = np.percentile(bs, [5, 95])
     return est, lo, hi
 
@@ -113,12 +122,23 @@ def analyse(d: pd.DataFrame) -> dict[str, pd.DataFrame]:
     rng = np.random.default_rng(SEED)
     dry = d[d.spei_12 <= -1]
     by_cell = dry.groupby(["group", "cell_id"]).agg(o=("drought", "mean"), p=("rain_only", "mean"), n=("drought", "size"),
-                                                    country=("country", "first"), lon=("lon", "first"), lat=("lat", "first"))
+                                                    country=("country", "first"), lon=("lon", "first"), lat=("lat", "first"),
+                                                    tile=("tile", "first"), rain_ann=("rain_ann", "first"),
+                                                    aridity=("aridity", "first"))
+    rf = by_cell.loc["rain-fed"]
+    box = {k: (rf[k].quantile(0.01), rf[k].quantile(0.99)) for k in ("rain_ann", "aridity")}
+    by_cell["in_support"] = np.logical_and.reduce([by_cell[k].between(*box[k]) for k in box])
     rows = []
     for g in ["rain-fed", "mixed", "watered"]:
         est, lo, hi = hidden(by_cell.loc[g], rng)
         rows.append({"group": g, "cells": len(by_cell.loc[g]), "observed": dry[dry.group == g].drought.mean(),
                      "rain_only": dry[dry.group == g].rain_only.mean(), "hidden": est, "lo90": lo, "hi90": hi})
+    ws = by_cell.loc["watered"]
+    ws = ws[ws.in_support]
+    est, lo, hi = hidden(ws, rng)
+    dws = dry[dry.cell_id.isin(ws.index)]
+    rows.append({"group": "watered, within training climate", "cells": len(ws), "observed": dws.drought.mean(),
+                 "rain_only": dws.rain_only.mean(), "hidden": est, "lo90": lo, "hi90": hi})
     groups = pd.DataFrame(rows)
 
     w = by_cell.loc["watered"]
@@ -127,11 +147,19 @@ def analyse(d: pd.DataFrame) -> dict[str, pd.DataFrame]:
         if len(per) < 5:
             continue
         est, lo, hi = hidden(per, rng)
-        rows.append({"country": c, "cells": len(per), "observed": np.average(per.o, weights=per.n),
+        share = per.in_support.mean()
+        regime = "buffered" if lo > 0 else ("amplified" if hi < 0 else "no clear effect")
+        if per.tile.nunique() < 5:
+            regime = "too few areas"
+        if share < 0.5:
+            regime = "outside training climate"
+        rows.append({"country": c, "cells": len(per), "tiles": per.tile.nunique(), "in_support": share,
+                     "observed": np.average(per.o, weights=per.n),
                      "rain_only": np.average(per.p, weights=per.n), "hidden": est, "lo90": lo, "hi90": hi,
-                     "regime": "buffered" if lo > 0 else ("amplified" if hi < 0 else "no clear effect")})
+                     "regime": regime})
     countries = pd.DataFrame(rows).sort_values("hidden", ascending=False)
 
+    sup = set(w.index[w.in_support])
     wd = d[d.group == "watered"].sort_values(["cell_id", "date"])
     in_dry = (wd.spei_12 <= -1).to_numpy()
     run = np.zeros(len(wd), int)
@@ -144,9 +172,11 @@ def analyse(d: pd.DataFrame) -> dict[str, pd.DataFrame]:
     duration = (wd.groupby("months_into_drought", observed=True)
                 .agg(observed=("drought", "mean"), rain_only=("rain_only", "mean"), cell_months=("drought", "size"))
                 .assign(hidden=lambda t: t.rain_only - t.observed).reset_index())
+    ins = wd[wd.cell_id.isin(sup)].groupby("months_into_drought", observed=True)
+    duration["hidden_within_training_climate"] = (ins.rain_only.mean() - ins.drought.mean()).to_numpy()
 
     cells = w.assign(hidden=w.p - w.o).reset_index()
-    cells = cells[cells.n >= 12][["cell_id", "country", "lon", "lat", "n", "o", "p", "hidden"]].rename(
+    cells = cells[cells.n >= 12][["cell_id", "country", "lon", "lat", "n", "o", "p", "hidden", "in_support"]].rename(
         columns={"n": "dry_months", "o": "observed", "p": "rain_only"})
     return {"groups": groups, "countries": countries, "duration": duration, "cells": cells}
 
@@ -244,22 +274,26 @@ def figure(res: dict, cells_all: pd.DataFrame):
     cb.set_label("rain-only drought probability minus observed drought, in dry months", color=INK)
     a2 = fig.add_axes([0.72, 0.55, 0.27, 0.37])
     c = res["countries"].iloc[::-1]
-    col = np.where(c.regime == "buffered", "#2b7a6f", np.where(c.regime == "amplified", "#a3392a", "#a7afb9"))
+    col = np.where(c.regime == "buffered", "#2b7a6f", np.where(c.regime == "amplified", "#a3392a",
+              np.where(c.regime == "outside training climate", "#d9c48a", "#a7afb9")))
     a2.barh(c.country, c.hidden * 100, color=col)
     a2.errorbar(c.hidden * 100, c.country, xerr=[(c.hidden - c.lo90) * 100, (c.hi90 - c.hidden) * 100], fmt="none", ecolor=INK, lw=0.8)
     a2.axvline(0, color=INK, lw=0.8)
     a2.set_title("Hidden share of drought months, by country", loc="left", color=INK, fontsize=10)
-    a2.set_xlabel("percentage points (90% interval)", color=MUTED)
+    a2.set_xlabel("percentage points (90% interval, 2° tiles resampled); pale: outside training climate", color=MUTED, fontsize=8)
     a3 = fig.add_axes([0.72, 0.12, 0.27, 0.28])
     du = res["duration"]
-    a3.plot(du.months_into_drought.astype(str), du.hidden * 100, marker="o", color="#2b7a6f")
+    a3.plot(du.months_into_drought.astype(str), du.hidden * 100, marker="o", color="#2b7a6f", label="all watered cells")
+    a3.plot(du.months_into_drought.astype(str), du.hidden_within_training_climate * 100, marker="o", color="#2b7a6f",
+            ls="--", mfc="white", label="within the training climate")
+    a3.legend(frameon=False, fontsize=7.5)
     a3.set_ylim(0, None)
     a3.set_title("The buffer fades as drought lasts", loc="left", color=INK, fontsize=10)
     a3.set_xlabel("months into meteorological drought", color=MUTED)
     a3.set_ylabel("hidden, points", color=MUTED)
-    fig.text(0.0, 0.14, "Watered cells (≥15% irrigated or ET over 100 mm a year above rainfall). Counterfactual: model of vegetation drought "
-             "trained on rain-fed cells only (spatial cross-validation AUC shown in the methods). Green: drought hidden; brown: worse than rain alone.",
-             fontsize=8, color=MUTED)
+    fig.text(0.0, 0.13, "Watered cells (≥15% irrigated, or evapotranspiration over 100 mm a year above rainfall). Counterfactual: model of\n"
+             "vegetation drought trained on rain-fed cells only. Green: drought hidden; brown: worse than rain alone.",
+             fontsize=8, color=MUTED, va="top")
     save_figure(fig, FIG / "masked_drought.png", dpi=170, bbox_inches="tight", facecolor="white")
     plt.close(fig)
 

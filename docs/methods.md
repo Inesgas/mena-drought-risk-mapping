@@ -312,17 +312,37 @@ the time; observed, 71.4%.
 
 **Hidden drought.** For each watered cell, in months with SPEI-12 ≤ −1: mean rain-only probability
 minus the observed drought frequency. Region and country values weight cells by their number of
-dry months; 90% intervals come from 2,000 bootstrap resamples of cells. Rain-fed cells, scored with
-their out-of-fold predictions, are the placebo.
+dry months. The 90% intervals come from 2,000 bootstrap resamples of whole 2° tiles, the unit used
+for cross-validation: neighbouring cells share their weather, and resampling single cells gave
+intervals about three times too narrow. A country is classified only when its watered cells span
+at least five tiles.
 
-| Group | Cells | Observed | Rain only | Hidden (90% interval) |
+**Two checks of the method.** On rain-fed cells, scored with out-of-fold predictions, the same
+calculation must give zero, and it does; this is a check of calibration rather than an independent
+placebo, since the model was fitted to such cells. The stronger check is the gradient: mixed cells,
+with a little irrigation, sit between rain-fed and watered cells.
+
+**Extrapolation.** The model has seen only climates in which vegetation can live on rain. A watered
+cell is counted as within the training climate when its mean rainfall and aridity both lie between
+the 1st and 99th percentiles of the rain-fed cells. 791 of the 1,017 watered cells pass. Most of
+those that do not are in hyper-arid Egypt (88% of its watered cells) and Saudi Arabia (44%), where
+a rain-only state of the vegetation has no observed counterpart. Their values are reported but are
+extrapolations, and the headline result is given with and without them.
+
+| Group | Cells | Observed | Rain only | Hidden, points (90% interval) |
 |---|---|---|---|---|
-| Rain-fed | 2,234 | 71.4% | 71.4% | −0.0 (−0.5 to 0.4) |
-| Mixed | 938 | 67.0% | 68.3% | 1.3 (0.7 to 1.9) |
-| Watered | 1,017 | 58.3% | 64.7% | 6.4 (5.6 to 7.2) |
+| Rain-fed | 2,234 | 71.4% | 71.4% | 0.0 (−1.2 to 1.2) |
+| Mixed | 938 | 67.0% | 68.3% | 1.3 (−0.1 to 2.8) |
+| Watered, all | 1,017 | 58.3% | 64.7% | 6.4 (4.2 to 8.7) |
+| Watered, within the training climate | 791 | 62.1% | 66.3% | 4.2 (1.9 to 6.6) |
 
-By months into meteorological drought, hidden drought is 6.3 points (1–3 months), 8.5 (4–6),
-6.4 (7–12), 5.0 (13–24) and 2.8 (over 24).
+By months into meteorological drought, hidden drought on watered cells within the training climate
+is 4.6 points (1–3 months), 6.3 (4–6), 3.2 (7–12), 2.7 (13–24) and 1.7 (over 24); on all watered
+cells, 6.3, 8.5, 6.4, 5.0 and 2.8.
+
+**Effect on a national trigger.** In Saudi Arabia, a vegetation-based trigger (40% of vegetated
+land in drought) fires in 133 months since 2002; on rainfall alone it would fire in 173. Because 44%
+of Saudi Arabia's watered cells lie outside the training climate, this figure is indicative.
 
 **Tests that failed.** Hidden drought does not explain GRACE storage loss, either across the 31
 ledger droughts (Spearman −0.05, p = 0.79) or within 1° cells year by year with SPEI-12 partialled
