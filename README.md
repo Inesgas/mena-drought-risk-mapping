@@ -83,7 +83,7 @@ the others build on earlier methods, and I say which.
 
 ## How the hidden drought was found
 
-The idea is simple. A month is *dry* when the climatic water balance, rainfall minus the
+A month is *dry* when the climatic water balance, rainfall minus the
 atmosphere's demand for water, falls well below normal (SPEI-6 ≤ −1; Vicente-Serrano et al.,
 2010). Vegetation is *green* when it sits in the upper half of its own historical range (VCI ≥ 0.5;
 Kogan, 1995). On rain-fed land the two rarely meet: when it is dry, plants brown. A place that stays
@@ -200,8 +200,7 @@ explains the storage losses measured by GRACE, by drought event and year by year
 It does not (Spearman ρ = −0.05 across 31 droughts; −0.03 within cells): GRACE sees areas of a few
 hundred kilometres, where irrigated land is a small share. Nor could the storage cost of a drought
 be forecast when it begins: across 27 droughts, every predictor known at onset did worse than the
-average of the other droughts. Both results are kept in the tables, because knowing what the data
-cannot yet do matters as much as what they can.
+average of the other droughts. Both negative results are reported in full in the tables.
 
 ## A region drying from the west
 
