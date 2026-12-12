@@ -296,7 +296,12 @@ flagged, and the measured error of each fill is built into the uncertainty in th
 under every test I ran. Single cells, SPEI values in true desert and the smaller entries in the
 water bill are less certain, and the choice of reference period shifts the ranking of individual
 cells. Water storage comes from satellites that see about 3° at a time, so it is measured for
-countries, never for single cells. An irrigation map from 2010 does not confirm the hidden-drought
+countries, never for single cells. The water bill also depends on the release of the GRACE product. Recomputed
+with the current JPL release (RL06.3) for the same months and droughts, Morocco and the three Syrian
+droughts move by less than 2.5 km³, Iraq 2008 by 3 km³ (smaller) and Iraq 2021–22, Algeria and
+Libya by 1–6 km³ (larger), but Iran 2021–23 grows by about a third and Sudan 2021–22 shrinks by
+about a third (`outputs/tables/validation_grace_release.csv`). The ordering of the losses holds;
+Iran's and Sudan's figures are the least settled. An irrigation map from 2010 does not confirm the hidden-drought
 cells, probably because it predates much of the spread of centre-pivot farming in the desert, and
 the drying trends in the Maghreb are, if anything, understated: recent years there are drier than
 any year in the reference period, and the index cannot go lower than its floor.

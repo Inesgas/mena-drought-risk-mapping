@@ -258,6 +258,15 @@ and Sudan 2021–22 (12–15 km³) and disagree widely for Morocco, Algeria and 
 attributes most of the loss to deep soil and TerraClimate almost none; there the groundwater share is
 not determined by these data. Reservoir storage is not separated from groundwater.
 
+**Product release.** The stored record is the Earth Engine copy of the JPL CRI mascons. The current
+release at NASA PO.DAAC (RL06.3), which the operational forecast now uses for its whole record,
+agrees with it closely cell by cell (correlation 0.97 over 218 shared months) but not exactly. With
+the ledger recomputed on each record for the same months and droughts, without gap filling
+(`scripts/grace_release_check.py`), the drawdowns beyond trend change as follows: Morocco −1.2 km³,
+Syria +0.5 to +2.2, Iraq 2008 −3.3, Iraq 2021–22 +4.8, Algeria +5.7, Libya 2021–22 +1.3, Sudan
+2021–22 −5.4, Iran 2021–23 +21.7. Country trends change by less than 0.5 km³ a year. The ranking of
+the large losses is the same in both; the size of Iran's 2021–23 loss is release-dependent.
+
 ## Sensitivity to my own choices
 
 Moving the dry and green thresholds (SPEI-6 from −0.8 to −1.3, VCI from 0.4 to 0.6) leaves the
