@@ -1,0 +1,24 @@
+{
+ "title": "Hidden drought and the water bill of the Middle East and North Africa",
+ "upload_type": "software",
+ "description": "Where vegetation stays green through drought and why, how much drought irrigation hides from satellite monitoring, and how much stored water each drought since 2002 has cost, from MODIS, CHIRPS, TerraClimate, ERA5-Land, WaPOR and GRACE/GRACE-FO on a 0.25° grid.",
+ "creators": [
+  {
+   "name": "Gasmi, Ines"
+  }
+ ],
+ "keywords": [
+  "drought",
+  "irrigation",
+  "GRACE",
+  "water storage",
+  "groundwater",
+  "Middle East and North Africa",
+  "MENA",
+  "remote sensing",
+  "vegetation condition"
+ ],
+ "license": "cc-by-4.0",
+ "access_right": "open",
+ "language": "eng"
+}
