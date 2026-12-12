@@ -2,6 +2,8 @@
 
 ### Green fields, falling water reserves: what 24 years of satellite data reveal about the water each drought really costs
 
+**Live outlook, renewed every month:** [inesgas.github.io/mena-drought-early-warning](https://inesgas.github.io/mena-drought-early-warning/)
+
 In the summer of 2008, Iraq was in the grip of a severe drought. Its rivers ran low, its rain-fed
 wheat in the north failed, and the country drew 16 km³ of water from its soils, aquifers and
 reservoirs, half as much again as the Mosul Dam holds when full. Two years later none of that water
