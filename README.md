@@ -2,6 +2,8 @@
 
 ### Green fields, falling water reserves: what 24 years of satellite data reveal about the water each drought really costs
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25136039.svg)](https://doi.org/10.5281/zenodo.25136039)
+
 **Live outlook, renewed every month:** [inesgas.github.io/mena-drought-early-warning](https://inesgas.github.io/mena-drought-early-warning/)
 
 In the summer of 2008, Iraq was in the grip of a severe drought. Its rivers ran low, its rain-fed
@@ -406,7 +408,7 @@ This work, including its methods, results, figures and text, was designed and ca
 Dr. Ines Gasmi. Reuse is welcome with credit; presenting it, or substantial parts of it, without
 attribution is not permitted under the licences below.
 
-Gasmi, I. (2026). *Hidden drought and the water ledger of the Middle East and North Africa*. GitHub repository, https://github.com/Inesgas/mena-drought-risk-mapping
+Gasmi, I. (2026). *Hidden drought and the water bill of the Middle East and North Africa*. Zenodo. https://doi.org/10.5281/zenodo.25136039
 
 The text, figures and derived results are licensed under
 [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/) (see
