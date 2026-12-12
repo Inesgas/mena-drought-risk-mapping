@@ -1,6 +1,6 @@
 # Hidden drought in the Middle East and North Africa
 
-### Green fields, empty aquifers: what 24 years of satellite data reveal about the water each drought really costs
+### Green fields, falling water reserves: what 24 years of satellite data reveal about the water each drought really costs
 
 In the summer of 2008, Iraq was in the grip of a severe drought. Its rivers ran low, its rain-fed
 wheat in the north failed, and the country drew 16 km³ of water from its soils, aquifers and
@@ -9,8 +9,8 @@ had come back.
 
 Almost none of this shows on a standard drought map. Those maps look for brown vegetation, and
 where farms are irrigated, vegetation stays green. The drought has not gone away. It has moved
-underground, into falling water tables and shrinking reservoirs, where nobody sees it until a well
-runs dry. Hydrologists have argued for a decade that drought in places like this is no longer a
+into the water stored in soils, aquifers and reservoirs, where nobody sees it until a well runs dry
+or a reservoir empties. Hydrologists have argued for a decade that drought in places like this is no longer a
 purely natural event but one shaped by how people store and pump water (AghaKouchak et al., 2015;
 Van Loon et al., 2016). What has been missing is a way to see it, place by place and drought by
 drought.
@@ -33,7 +33,7 @@ Most of the rest are not farms at all. The Caspian lowlands and the Zagros get e
 out a dry spell, and the Jabal al-Akhdar in Libya lives on springs.
 
 **2. Every major drought leaves a water debt, and some debts are never repaid.** Iran lost 45 km³ of
-stored water in the 2021–23 drought. Morocco has lost 22 km³ since 2019, about as much as all of its
+water stored on land (soils, aquifers and reservoirs together) in the 2021–23 drought. Morocco has lost 22 km³ since 2019, about as much as all of its
 dams can hold. Iraq's 2008 loss never came back, and Syria's in 2014 barely did.
 
 **3. The Maghreb is drying faster than anywhere else in the region.** The water balance of the
@@ -144,6 +144,39 @@ Caspian Sea, whose falling level the satellites cannot fully separate from the l
 south of 35.5°N, out of its reach, Iran still loses 11 km³ a year. Second, recovery is the
 exception. Libya refilled completely after 2022, but Iraq after 2008 and Syria after 2014 and
 2021–22 did not. In those countries, each drought lowered the reserve the next one would draw on.
+
+### Groundwater, reservoirs or soil?
+
+GRACE weighs all the water in a column of land together: soil moisture, snow, lakes and reservoirs,
+and groundwater. Every figure in the water bill is therefore a loss of *total* water storage, not of
+groundwater. To see how much lay below the soil, I estimated the soil-moisture and snow part of each
+drought's loss over the same months and in the same way, with two land-surface models, and
+subtracted it:
+
+| Drought | Total storage lost | Soil moisture and snow: ERA5-Land / TerraClimate | Groundwater and surface water |
+|---|---|---|---|
+| Iraq, 2008 | 16 km³ | 0.3 / 1.2 km³ | 15–16 km³ |
+| Sudan, 2021–22 | 13 km³ | 0.9 / −1.9 km³ | 12–15 km³ |
+| Iraq, 2021–22 | 15 km³ | 5.4 / −1.5 km³ | 10–17 km³ |
+| Syria, 2014 | 8 km³ | 2.6 / 0.3 km³ | 6–8 km³ |
+| Syria, 2021–22 | 12 km³ | 5.4 / 0.8 km³ | 6–11 km³ |
+| Libya, 2021–22 | 7 km³ | 2.3 / −0.5 km³ | 4–7 km³ |
+| Syria, 2008–09 | 6 km³ | 2.5 / 0.3 km³ | 3–5 km³ |
+| Iran, 2021–23 | 45 km³ | 34.6 / −4.0 km³ | 10–49 km³ |
+| Algeria, 2020–24 | 26 km³ | 19.2 / −1.9 km³ | 6–28 km³ |
+| Morocco, 2019–24 | 22 km³ | 19.5 / 3.4 km³ | 2–19 km³ |
+
+*`outputs/tables/storage_components.csv`. A negative soil loss means the model's soils were wetter at
+the low point than before the drought, after the seasonal cycle and trend are removed.*
+
+For Iraq in 2008 and Sudan the two models agree that soils account for almost none of the loss.
+For Syria, Libya and Iraq in 2021–22 they put the soil share at most at about half, so at least half
+of the water came from aquifers and reservoirs. In
+Morocco, Algeria and Iran they disagree. ERA5-Land, whose soil reaches 2.89 m and covers every
+pixel of desert, puts most of the loss in the soil; TerraClimate, whose root zone is shallow, puts
+almost none there. Which is closer cannot be settled from these data, so for these three countries
+the groundwater share of the loss is not known: it lies somewhere between a tenth and nearly all of
+it. Separating groundwater from reservoirs would need reservoir records, which are not used here.
 
 ## Where the water comes from
 
@@ -272,7 +305,7 @@ any year in the reference period, and the index cannot go lower than its floor.
 
 **For ministries of water and agriculture.** A drought's cost should include the water it takes
 from storage, not only the crops it destroys. In Iraq and Syria, droughts have permanently lowered
-groundwater and reservoir levels, and a drought plan that ignores this underestimates every future
+the water stored on land, in aquifers, reservoirs and soils together, and a drought plan that ignores this underestimates every future
 drought. Iraq's exposure is largely decided upstream, which makes drought-sharing agreements on the
 Tigris and Euphrates as important as any measure inside the country. In Morocco and Algeria, where
 the current drought has already cost about as much as Morocco's entire dam capacity, groundwater use

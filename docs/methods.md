@@ -242,8 +242,21 @@ wet seasons, and is left out of the README table, as is Iran's four-month drough
 falling. Mascons along Iran's northern coast therefore mix the sea's loss with the land's. North of
 35.5°N, Iran loses 1.6 cm of water a year; south of it, 1.0 cm. Part of the northern excess is the
 heavily pumped aquifers of Tehran, Qazvin and Mashhad, and part is likely the sea; the satellites
-cannot separate the two. South of 35.5°N alone, Iran loses 11 km³ a year, against 18 km³ for the
+cannot separate the two. South of 35.5°N alone, Iran loses 11 km³ a year, against 19 km³ for the
 whole country. Iran's ledger entries carry the same caveat.
+
+**Total storage, not groundwater.** GRACE measures total water storage: soil moisture, snow, surface
+water and groundwater together. `scripts/storage_components.py` estimates the soil-moisture and snow
+part of each water-bill entry with the same steps as the ledger (seasonal cycle removed, the
+country's 2002–2024 linear trend removed, mean of the three months before the drought against the
+three-month average centred on the GRACE low point). Two estimates are used: ERA5-Land soil water in
+its four layers to 2.89 m plus snow water equivalent, summed over every land pixel of the country
+(LSIB 2017 boundaries, extracted with `early-warning/scripts/era5_country_water.py`), and TerraClimate
+root-zone soil moisture over the vegetated cells. The remainder, groundwater and surface water
+together, is given as the range between the two. They agree for Iraq 2008 (15–16 km³ below the soil)
+and Sudan 2021–22 (12–15 km³) and disagree widely for Morocco, Algeria and Iran, where ERA5-Land
+attributes most of the loss to deep soil and TerraClimate almost none; there the groundwater share is
+not determined by these data. Reservoir storage is not separated from groundwater.
 
 ## Sensitivity to my own choices
 
