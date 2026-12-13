@@ -268,15 +268,17 @@ The obvious test for a drought map is whether it matches what happened on the gr
 record available is national harvests.
 
 **Harvests.** Spring conditions on cropland pick out the years in which wheat and barley production
-fell at least 15% below trend with an AUC of 0.85, where 0.5 is a coin toss and 1 is perfect. That
-is on USDA estimates for nine countries, 207 country-years, with each year predicted by a model that
-had never seen it: 0.98 in Syria, 0.97 in Iraq, 0.94 in Morocco, 0.93 in Algeria and 0.87 in
-Tunisia. The official FAO figures, which agree closely with the USDA where both exist, give 0.85 on
-the 154 country-years they cover. Jordan remains out of reach (0.60): its rain-fed barley is
+fell at least 15% below trend with an AUC of 0.85 (90% range 0.80–0.89), where 0.5 is a coin toss
+and 1 is perfect. That is on USDA estimates for nine countries, 207 country-years, with each year
+predicted by a model that had never seen it: 0.98 in Syria (0.93–1.00), 0.97 in Iraq (0.90–1.00),
+0.94 in Morocco (0.82–1.00), 0.93 in Algeria (0.82–1.00) and 0.87 in Tunisia (0.72–0.97). The ranges
+come from resampling whole years; with six to ten loss years per country they are wide, and Iran's
+0.75 rests on three. The official FAO figures, which agree closely with the USDA where both exist,
+give 0.85 (0.79–0.90) on the 154 country-years they cover. Jordan remains out of reach (0.60): its rain-fed barley is
 scattered over nine small cropland cells and its losses are erratic.
 
-One finding surprised me. Scored against *yield*, the standard measure, the same signal looks much
-weaker (0.77). In a drought, many farmers in the region do not harvest a failed crop at all; they
+One finding surprised me. Scored against *yield*, the standard measure, the same signal looks
+weaker (0.77, range 0.70–0.84), though the two ranges overlap a little. In a drought, many farmers in the region do not harvest a failed crop at all; they
 graze it or abandon it. Yield, measured only on harvested land, never sees those fields. Production
 does.
 

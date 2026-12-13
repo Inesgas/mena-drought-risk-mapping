@@ -197,6 +197,19 @@ def spring_inputs(df):
     return X.reset_index()
 
 
+def auc_range(loss, score, groups, draws=2000, seed=1):
+    """5th and 95th percentiles of the AUC when whole groups (years) are drawn with replacement."""
+    rng = np.random.default_rng(seed)
+    d = pd.DataFrame({"loss": np.asarray(loss, bool), "s": np.asarray(score, float), "g": np.asarray(groups)})
+    parts = {g: x for g, x in d.groupby("g")}
+    keys = np.array(list(parts)); out = []
+    for _ in range(draws):
+        b = pd.concat([parts[k] for k in rng.choice(keys, len(keys))])
+        if b.loss.nunique() == 2:
+            out.append(roc_auc_score(b.loss, b.s))
+    return np.round(np.percentile(out, [5, 95]), 2) if out else (np.nan, np.nan)
+
+
 def harvest_losses(df):
     """Do spring conditions separate harvest-loss years (at least 15% below trend) from the rest?
 
@@ -204,7 +217,9 @@ def harvest_losses(df):
     the end of April), each expressed against its own country's record, combined in a ridge
     regression. Each year is left out in turn, and the trend that defines a loss, the scaling, the gap
     filling and the penalty are all fitted on the other years. Scored against yield and against
-    production, which also reflects harvested area."""
+    production, which also reflects harvested area. The 90% ranges of the AUC resample whole years
+    (all countries of a year together, as one regional drought hits several at once) for the pooled
+    score, and years within the country for each country."""
     from sklearn.linear_model import RidgeCV
     X0 = spring_inputs(df)
     cols = ["vci", "spei6", "soil"]
@@ -222,11 +237,15 @@ def harvest_losses(df):
         loss = loss.astype(bool)
         ok, every = m.vci.notna(), pd.Series(True, index=m.index)
         for name, s, k in (("VCI (detrended), Feb-Apr", -m.vci, ok), ("VCI + SPEI-6 + soil moisture", score, every)):
+            lo, hi = auc_range(loss[k], s[k], m.year[k])
             rows.append({"target": target, "inputs": name, "country_years": int(k.sum()), "loss_years": int(loss[k].sum()),
-                         "auc": round(roc_auc_score(loss[k], s[k]), 3), "spearman": round(spearmanr(-s[k], anom[k])[0], 2)})
+                         "auc": round(roc_auc_score(loss[k], s[k]), 3), "auc_90pct_low": lo, "auc_90pct_high": hi,
+                         "spearman": round(spearmanr(-s[k], anom[k])[0], 2)})
         for c, g in m.assign(s=score, loss=loss).groupby("country"):
+            lo, hi = auc_range(g.loss, g.s, g.year) if g.loss.nunique() > 1 else (np.nan, np.nan)
             per.append({"target": target, "country": c, "cropland_cells": int(g.crop_cells.iloc[0]), "years": len(g),
-                        "loss_years": int(g.loss.sum()), "auc": round(roc_auc_score(g.loss, g.s), 2) if g.loss.nunique() > 1 else np.nan})
+                        "loss_years": int(g.loss.sum()), "auc": round(roc_auc_score(g.loss, g.s), 2) if g.loss.nunique() > 1 else np.nan,
+                        "auc_90pct_low": lo, "auc_90pct_high": hi})
     # the same check on the official FAOSTAT record
     for target, Lt in harvest_series("fao").groupby("target"):
         m = Lt[["target", "country", "year"]].drop_duplicates().merge(X0, on=["country", "year"]).reset_index(drop=True)
@@ -237,8 +256,10 @@ def harvest_losses(df):
             Z = within_country(m, tr, cols)
             score[te] = -RidgeCV(alphas=np.logspace(-1, 3, 20)).fit(Z[tr], lab.anom[tr]).predict(Z[te])
             anom[te], loss[te] = lab.anom[te], lab.loss[te].astype(float)
+        lo, hi = auc_range(loss.astype(bool), score, m.year)
         rows.append({"target": target, "inputs": "VCI + SPEI-6 + soil moisture, FAOSTAT official", "country_years": len(m),
                      "loss_years": int(loss.sum()), "auc": round(roc_auc_score(loss.astype(bool), score), 3),
+                     "auc_90pct_low": lo, "auc_90pct_high": hi,
                      "spearman": round(spearmanr(-score, anom)[0], 2)})
     res, per = pd.DataFrame(rows), pd.DataFrame(per)
     res.to_csv(TAB / "validation_harvest.csv", index=False)
