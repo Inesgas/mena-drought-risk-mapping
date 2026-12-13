@@ -11,8 +11,9 @@ wheat in the north failed, and the country drew 16 km³ of water from its soils,
 reservoirs, half as much again as the Mosul Dam holds when full. Two years later none of that water
 had come back.
 
-Almost none of this shows on a standard drought map. Those maps look for brown vegetation, and
-where farms are irrigated, vegetation stays green. The drought has not gone away. It has moved
+None of that lost water shows on a standard drought map. Those maps look for brown vegetation:
+they show where crops fail, not how much water was drawn from storage, and where farms are
+irrigated, vegetation stays green while the reserves drain. The drought has not gone away. It has moved
 into the water stored in soils, aquifers and reservoirs, where nobody sees it until a well runs dry
 or a reservoir empties. Hydrologists have argued for a decade that drought in places like this is no longer a
 purely natural event but one shaped by how people store and pump water (AghaKouchak et al., 2015;
@@ -28,7 +29,7 @@ drought cost, and can these answers be trusted?**
 
 ## Five things the satellites show
 
-**1. About a hundred places stay green when they should be dry, and only half of them are
+**1. About a hundred places stay green when they should be dry, and only a third of them are
 irrigated.** Across the region, 378 cells, grouped in 101 areas, stay green through drought far more
 often than chance allows. In 32 of those areas the land evaporates far more water than falls on it:
 the Nile valley and Delta, the Gezira scheme in Sudan, the southern marshes of Iraq, Golestan,
@@ -37,29 +38,30 @@ Most of the rest are not farms at all. The Caspian lowlands and the Zagros get e
 out a dry spell, and the Jabal al-Akhdar in Libya lives on springs.
 
 **2. Every major drought leaves a water debt, and some debts are never repaid.** Iran lost 45 km³ of
-water stored on land (soils, aquifers and reservoirs together) in the 2021–23 drought. Morocco has lost 22 km³ since 2019, about as much as all of its
-dams can hold. Iraq's 2008 loss never came back, and Syria's in 2014 barely did.
+water stored on land (soils, aquifers and reservoirs together) in the 2021–23 drought. Morocco lost 22 km³ in the drought of 2019–2024, about as much as
+all of its dams can hold. Iraq's 2008 loss never came back, and Syria's in 2014 barely did.
 
 **3. The Maghreb is drying faster than anywhere else in the region.** The water balance of the
 year has fallen significantly over 83% of Morocco's vegetated land and 93% of Algeria's since 2001
 (63% and 81% once the test allows for checking thousands of cells at once).
-Every year since 2021 has been a drought year in Morocco, Algeria and Tunisia.
+Every year from 2021 to 2024 was a drought year in Morocco, Algeria and Tunisia.
 
 **4. Irrigation is not one thing.** Farming fed by large dams, on the Nile and the Karun, rides out
 local drought. Mesopotamia uses almost as much water beyond its own rainfall, yet its vegetation
 collapses whenever the Tigris and Euphrates run low. Its protection is decided upstream.
 
 **5. Vegetation remembers the past year, not the past month.** Across 89% of vegetated land, plant
-condition follows the water balance of the previous 6 to 12 months. Drought bulletins built on one-
-to three-month rainfall deficits are looking at the wrong time scale.
+condition follows the water balance of the previous 6 to 12 months. Bulletins that rely on one- to
+three-month rainfall deficits alone miss most of what drives vegetation here.
 
-## What is new here
+## What this adds
 
-I checked each part against the published literature. One result has no precedent I could find;
-the others build on earlier methods, and I say which.
+None of the statistical methods is new. I checked each part against the published literature. One
+result has no precedent I could find; the others build on earlier methods, and I say which.
 
-* **Drought hidden by irrigation (new).** Studies that compare irrigated and rain-fed cropland show
-  that irrigation softens drought (for example in northern China; Zhu et al., 2021).
+* **Drought hidden by irrigation (no precedent found).** That irrigation weakens the link between
+  drought and greenness is well known, and studies that compare irrigated and rain-fed cropland show
+  it (for example in northern China; Zhu et al., 2021). What I could not find is a measure of it.
   Here the comparison is made cell by cell with a counterfactual: a model trained only on land
   that receives no water beyond rainfall predicts how drought-stricken each watered cell would be on
   rainfall alone. It gives the share of drought months that irrigation hides from satellite
@@ -129,8 +131,8 @@ subtracted the decline that was already under way, so that what remains is the d
 | Syria, 2021–22 | 12 ± 1 km³ | 32% |
 | Iraq, 2021–22 | 15 ± 2 km³ | too recent to tell |
 | Iran, 2021–23 | 45 ± 4 km³ | too recent to tell |
-| Morocco, 2019–24 | 22 ± 2 km³ | drought ongoing |
-| Algeria, 2020–24 | 26 ± 3 km³ | drought ongoing |
+| Morocco, 2019–24 | 22 ± 2 km³ | in drought to the end of the record |
+| Algeria, 2020–24 | 26 ± 3 km³ | in drought to the end of the record |
 
 ![Storage and droughts](outputs/figures/storage_and_droughts.png)
 
@@ -292,8 +294,9 @@ centres that process GRACE data (CSR, GFZ and JPL).
 the two GRACE missions in 2017–18. Rather than pick a gap-filling method on faith, I hid real
 observations in the same shapes as the real gaps and asked each method to put them back, including
 the techniques recommended by the most recent comparison for GRACE (Lecomte et al., 2024). The
-water-balance bridge, averaged with the best published reconstruction, put them back best, and it
-won in every gap position tested (1.06 cm against 1.35 over the 11-month gap). Every filled value is
+water-balance bridge, averaged with the best published reconstruction, put them back best (1.06 cm against
+1.35 over the 11-month gap), and the bridge, alone or averaged, was best in every gap position
+tested. Every filled value is
 flagged, and the measured error of each fill is built into the uncertainty in the table above.
 
 ![Gap-filling benchmark](outputs/figures/gapfill_benchmark.png)
@@ -318,15 +321,15 @@ any year in the reference period, and the index cannot go lower than its floor.
 from storage, not only the crops it destroys. In Iraq and Syria, droughts have permanently lowered
 the water stored on land, in aquifers, reservoirs and soils together, and a drought plan that ignores this underestimates every future
 drought. Iraq's exposure is largely decided upstream, which makes drought-sharing agreements on the
-Tigris and Euphrates as important as any measure inside the country. In Morocco and Algeria, where
-the current drought has already cost about as much as Morocco's entire dam capacity, groundwater use
+Tigris and Euphrates as important as any measure inside the country. In Morocco, where the
+2019–2024 drought cost about as much water as all of the country's dams hold, and in Algeria, groundwater use
 in the irrigated zones identified here is best measured and managed now, before the next dry spell
 forces the issue.
 
 **For drought monitoring services.** Greenness alone gives a false all-clear in irrigated areas.
 The irrigated hidden-drought areas need a water-use or storage indicator beside the vegetation
-index. Bulletins would also match vegetation far better with 6- to 12-month indices than with the
-1- to 3-month indices most use today. And crop losses should be reported as production, not yield.
+index. Bulletins would also match vegetation far better with 6- to 12-month indices than with 1- to
+3-month indices alone. And crop losses should be reported as production, not yield.
 
 **For humanitarian and development partners.** Spring vegetation and water balance are reliable
 early signals of harvest failure for rain-fed farmers in the Maghreb, Syria and northern Iraq, and
