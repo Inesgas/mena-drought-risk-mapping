@@ -333,16 +333,20 @@ harvests, so triggers need to be built on water supply instead.
 
 ## Where this goes next
 
-* **Ground truth for the water bill.** Well levels and reservoir records from national agencies,
-  starting with Morocco, Jordan and Iraq, would test the storage losses directly.
+* **Ground truth for the water bill.** A satellite record of the region's major reservoirs,
+  [Reservoirs of the Middle East and North Africa from space](https://github.com/Inesgas/mena-reservoir-monitor),
+  now tests the storage losses from outside GRACE: year to year, reservoir area follows total
+  storage with r = 0.94 in Iraq and 0.96 in Morocco. Well levels from national agencies, starting
+  with Morocco, Jordan and Iraq, would test the groundwater share directly.
 * **Sharper eyes for small countries.** The 0.25° grid now maps Palestine, Lebanon and Jordan cell
   by cell; Sentinel-2 and WaPOR at 100 m or finer would resolve single irrigation schemes and the
   Gulf states.
 * **A current irrigation map** to confirm or reject each hidden-drought area.
 * **Provincial harvest data**, so that the harvest test moves from countries to the scale at which
   aid is targeted.
-* **A living product.** Every step can be rerun as new satellite data arrive each month, turning
-  this study into a regional monitoring service.
+* **A living product.** The storage record is now extended every month with the
+  [drought outlook](https://inesgas.github.io/mena-drought-early-warning/), and the reservoir record
+  with it; the hidden-drought maps are next.
 
 ## Data
 
