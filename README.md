@@ -335,7 +335,7 @@ harvests, so triggers need to be built on water supply instead.
 
 * **Ground truth for the water bill.** A satellite record of the region's major reservoirs,
   [Reservoirs of the Middle East and North Africa from space](https://github.com/Inesgas/mena-reservoir-monitor),
-  agrees with the water bill: year to year, reservoir area follows total storage with r = 0.94 in
+  agrees with the water bill: year to year, reservoir area follows total storage with r = 0.92 in
   Iraq and 0.96 in Morocco, where reservoirs carry much of the swing. Reservoirs are part of what
   GRACE weighs, so this is a check of consistency; well levels from national agencies, starting
   with Morocco, Jordan and Iraq, would test the groundwater share directly.
