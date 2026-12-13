@@ -337,8 +337,9 @@ harvests, so triggers need to be built on water supply instead.
   [Reservoirs of the Middle East and North Africa from space](https://github.com/Inesgas/mena-reservoir-monitor),
   agrees with the water bill: year to year, reservoir area follows total storage with r = 0.91 in
   Iraq and 0.97 in Morocco, where reservoirs carry much of the swing. With satellite water levels it
-  also gives volume: from the 2019 floods to the end of 2023, Mosul and Tharthar alone lost 41 km³,
-  at least two-fifths of the 96 km³ that GRACE saw Iraq lose. Well levels from national agencies,
+  also gives volume: on twelve-month averages, from the high after the 2019 floods to the low of
+  2023–24, Mosul and Tharthar alone lost 31 km³, about two-thirds of the 46 km³ fall in Iraq's total
+  storage over the same years. Well levels from national agencies,
   starting with Morocco, Jordan and Iraq, would test the groundwater share directly.
 * **Sharper eyes for small countries.** The 0.25° grid now maps Palestine, Lebanon and Jordan cell
   by cell; Sentinel-2 and WaPOR at 100 m or finer would resolve single irrigation schemes and the
