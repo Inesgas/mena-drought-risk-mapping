@@ -69,7 +69,9 @@ result has no precedent I could find; the others build on earlier methods, and I
   protection fades as a drought lasts.
 * **A drought water ledger (an extension of earlier work).** GRACE storage deficits have measured
   drought severity and recovery since Thomas et al. (2014), mostly for basins elsewhere; in this
-  region GRACE has mainly measured long-term depletion (Voss et al., 2013; Joodaki et al., 2014).
+  region GRACE has mainly measured long-term depletion (Voss et al., 2013; Joodaki et al., 2014), and
+  for the Tigris–Euphrates basin the losses of the 2007–2018 drought and the 2019 recovery
+  (Abdelmohsen et al., 2022).
   Here every drought in the region gets a bill: the water drawn down beyond the decline already
   under way, its uncertainty, and how much came back after two years.
 * **An honest measure of the low point (a refinement).** Noise and trends bias GRACE drought
@@ -315,6 +317,38 @@ cells, probably because it predates much of the spread of centre-pivot farming i
 the drying trends in the Maghreb are, if anything, understated: recent years there are drier than
 any year in the reference period, and the index cannot go lower than its floor.
 
+## Drought, adaptation and the water that is not counted
+
+In integrated drought management, the second pillar, after monitoring and early warning, is the
+assessment of impacts and risk (WMO and GWP, Integrated Drought Management Programme). Drought
+impact assessments usually start from what is visible: failed harvests and lost herds. This
+study adds the two costs they miss: the drought that irrigation keeps off the vegetation maps, and
+the water each drought draws from aquifers, reservoirs and soils.
+
+Irrigation is the region's oldest adaptation to drought, and where its water comes from outside the
+failed rain it works: it removes about 4 percentage points of drought months across the region,
+and 13 to 14 in Syria and Saudi Arabia, where it draws on dams, wells and fossil groundwater. Where
+it depends on reservoirs filled by the same rain, as in Morocco and Algeria, it gives no measurable
+protection. And when it draws on water that does not come back, it moves today's drought onto the next one. Iraq's 2008 loss never returned, and Syria recovered
+only 15% of what it lost in 2014. A measure that protects this season while lowering the reserve
+for the next is what the adaptation literature calls maladaptation, and national adaptation plans
+should treat drought-time pumping as a risk to be managed, not only as a buffer.
+
+The global targets point the same way. The UAE Framework for Global Climate Resilience asks Parties
+to significantly reduce climate-induced water scarcity and to attain climate-resilient food and
+agricultural production (decision 2/CMA.5), and the Belém Adaptation Indicators adopted in 2025
+include the level of water stress accounting for climate hazards and the level of water-use
+efficiency (UNFCCC, 2025). SDG indicator 6.4.2 sets withdrawals against renewable water in an
+average year; it does not say what a drought takes from storage. The water bill gives that number,
+drought by drought and country by country, with its uncertainty, and the hidden-drought maps show
+where the pressure falls. With the global drought framework still unagreed after UNCCD COP17
+(IISD, 2026), these figures belong first in national drought plans and adaptation reporting.
+
+For food security the same logic applies to the harvest. In a drought, about half of the lost
+cereal production comes from fields that were sown but never harvested, grazed or abandoned
+(see the companion early-warning study). Impact assessments, crop insurance and anticipatory action
+that look at yield alone will miss that half.
+
 ## What should change
 
 **For ministries of water and agriculture.** A drought's cost should include the water it takes
@@ -361,7 +395,12 @@ harvests, so triggers need to be built on water supply instead.
 MODIS NDVI (screened with its quality flags), CHIRPS rainfall, TerraClimate, GRACE/GRACE-FO JPL
 mascons and FAO WaPOR, exported from Google Earth Engine. Everything is computed on a 0.25° grid;
 the earlier 1° inputs are kept in `data/grid_1deg/` for comparison. Harvests are the USDA
-Production, Supply and Distribution estimates, checked against FAOSTAT. All inputs, code and outputs
+Production, Supply and Distribution estimates, checked against FAOSTAT. Sources are cited as Didan
+(2021) for MODIS, Funk et al. (2015) for CHIRPS, Abatzoglou et al. (2018) for TerraClimate, FAO (2024)
+for WaPOR and Watkins et al. (2015) and Wiese et al. (2023) for GRACE; GRACE land data are available
+at https://grace.jpl.nasa.gov, supported by the NASA MEaSUREs Program. The soil-moisture comparison
+uses ERA5-Land (Muñoz-Sabater et al., 2021) and contains modified Copernicus Climate Change Service
+information (2026). All inputs, code and outputs
 are in this repository. Methods, checks, limits and their basis in the literature are in
 [docs/methods.md](docs/methods.md).
 
@@ -370,6 +409,12 @@ turns these signals into forecasts one to six months ahead.
 
 ## References
 
+* Abatzoglou, J. T., Dobrowski, S. Z., Parks, S. A., Hegewisch, K. C. (2018). TerraClimate, a
+  high-resolution global dataset of monthly climate and climatic water balance from 1958–2015.
+  *Scientific Data*, 5, 170191.
+* Abdelmohsen, K., Sultan, M., Save, H., Abotalib, A. Z., Yan, E., Zahran, K. H. (2022). Buffering the
+  impacts of extreme climate variability in the highly engineered Tigris Euphrates river system.
+  *Scientific Reports*, 12, 4178.
 * AghaKouchak, A., Feldman, D., Hoerling, M., Huxman, T., Lund, J. (2015). Water and climate:
   recognize anthropogenic drought. *Nature*, 524, 409–411.
 * Benjamini, Y., Hochberg, Y. (1995). Controlling the false discovery rate: a practical and powerful
@@ -377,8 +422,15 @@ turns these signals into forecasts one to six months ahead.
 * Cook, B. I., Anchukaitis, K. J., Touchan, R., Meko, D. M., Cook, E. R. (2016). Spatiotemporal
   drought variability in the Mediterranean over the last 900 years. *Journal of Geophysical
   Research: Atmospheres*, 121, 2060–2074.
+* Didan, K. (2021). MODIS/Terra Vegetation Indices 16-Day L3 Global 250m SIN Grid V061 (MOD13Q1) and
+  Monthly L3 Global 1km SIN Grid V061 (MOD13A3). NASA EOSDIS Land Processes DAAC.
+* FAO (2024). WaPOR methodology: version 3 release. Rome: FAO.
+* Funk, C., Peterson, P., Landsfeld, M., et al. (2015). The climate hazards infrared precipitation
+  with stations, a new environmental record for monitoring extremes. *Scientific Data*, 2, 150066.
 * Gerdener, H., Engels, O., Kusche, J. (2020). A framework for deriving drought indicators from the
   Gravity Recovery and Climate Experiment (GRACE). *Hydrology and Earth System Sciences*, 24, 227–248.
+* IISD (2026). Summary report, 17–28 August 2026: UNCCD COP 17. *Earth Negotiations Bulletin*.
+  https://enb.iisd.org/convention-combat-desertification-unccd-cop17-summary
 * Joodaki, G., Wahr, J., Swenson, S. (2014). Estimating the human contribution to groundwater
   depletion in the Middle East, from GRACE data, land surface models, and well observations.
   *Water Resources Research*, 50. https://doi.org/10.1002/2013WR014633
@@ -389,11 +441,15 @@ turns these signals into forecasts one to six months ahead.
   detection. *Advances in Space Research*, 15(11).
 * Lecomte, H., Rosat, S., Mandea, M. (2024). Gap filling between GRACE and GRACE-FO missions:
   assessment of interpolation techniques. *Journal of Geodesy*, 98, 107.
+* Muñoz-Sabater, J., Dutra, E., Agustí-Panareda, A., et al. (2021). ERA5-Land: a state-of-the-art
+  global reanalysis dataset for land applications. *Earth System Science Data*, 13, 4349–4383.
 * Rodell, M., Famiglietti, J. S., Wiese, D. N., Reager, J. T., Beaudoing, H. K., Landerer, F. W.,
   Lo, M.-H. (2018). Emerging trends in global freshwater availability. *Nature*, 557, 651–659.
 * Thomas, A. C., Reager, J. T., Famiglietti, J. S., Rodell, M. (2014). A GRACE-based water storage
   deficit approach for hydrological drought characterization. *Geophysical Research Letters*, 41,
   1537–1545.
+* UNFCCC (2023). Decision 2/CMA.5, Global goal on adaptation (UAE Framework for Global Climate
+  Resilience). UNFCCC (2025). Belém Adaptation Indicators, adopted at CMA 7.
 * Van Loon, A. F., Gleeson, T., Clark, J., et al. (2016). Drought in the Anthropocene. *Nature
   Geoscience*, 9, 89–91.
 * Vicente-Serrano, S. M., Beguería, S., López-Moreno, J. I. (2010). A multiscalar drought index
@@ -406,6 +462,13 @@ turns these signals into forecasts one to six months ahead.
   Groundwater depletion in the Middle East from GRACE with implications for transboundary water
   management in the Tigris-Euphrates-Western Iran region. *Water Resources Research*, 49(2).
   https://doi.org/10.1002/wrcr.20078
+* Watkins, M. M., Wiese, D. N., Yuan, D.-N., Boening, C., Landerer, F. W. (2015). Improved methods
+  for observing Earth's time variable mass distribution with GRACE using spherical cap mascons.
+  *Journal of Geophysical Research: Solid Earth*, 120, 2648–2671.
+* Wiese, D. N., Yuan, D.-N., Boening, C., Landerer, F. W., Watkins, M. M. (2023). JPL GRACE and GRACE-FO
+  Mascon CRI Filtered, RL06.3Mv04. PO.DAAC. https://doi.org/10.5067/TEMSC-3JC634
+* WMO and GWP. Integrated Drought Management Programme.
+  https://wmo.int/activities/integrated-drought-management-programme-idmp/integrated-drought-management-programme
 * Zhang, X., Li, J., Dong, Q., Wang, Z., Zhang, H., Liu, X. (2022). Bridging the gap between GRACE
   and GRACE-FO using a hydrological model. *Science of the Total Environment*, 822, 153659.
 * Zhu, X., Liu, Y., Xu, K., Pan, Y. (2021). Effects of drought on vegetation productivity of
@@ -426,5 +489,8 @@ The text, figures and derived results are licensed under
 [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/) (see
 [LICENSE-CONTENT.md](LICENSE-CONTENT.md)); the code is under the [MIT licence](LICENSE). Both
 require the copyright notice to be kept. Citation metadata is in [CITATION.cff](CITATION.cff).
+
+Dr. Ines Gasmi works on climate adaptation and resilience, drought management and agricultural
+science, and on turning satellite and climate data into evidence for policy.
 
 Dr. Ines Gasmi · [ines-gasmi.netlify.app](https://ines-gasmi.netlify.app)
