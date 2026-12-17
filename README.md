@@ -56,13 +56,19 @@ three-month rainfall deficits alone miss most of what drives vegetation here.
 
 ## What this adds
 
-None of the statistical methods is new. I checked each part against the published literature. One
-result has no precedent I could find; the others build on earlier methods, and I say which.
+None of the statistical methods is new. I checked each part against the published literature,
+including a title-and-abstract search in December 2026, and say for each what it builds on and what
+differs here.
 
-* **Drought hidden by irrigation (no precedent found).** That irrigation weakens the link between
-  drought and greenness is well known, and studies that compare irrigated and rain-fed cropland show
-  it (for example in northern China; Zhu et al., 2021). What I could not find is a measure of it.
-  Here the comparison is made cell by cell with a counterfactual: a model trained only on land
+* **Drought hidden by irrigation (closest work appeared in 2026).** That irrigation weakens the link
+  between drought and greenness is well known, and studies that compare irrigated and rain-fed cropland
+  show it (for example in northern China; Zhu et al., 2021). Two recent studies come closest to
+  measuring it: one compares flash-drought signals from an irrigation-free land-surface model with
+  satellite vegetation in an irrigated basin in China (Chen et al., 2026), and one quantifies the
+  masking of drought by irrigation in crop water-use efficiency across the North China Plain (Rahman et
+  al., 2026). What differs here is that the counterfactual is learned from observations rather than
+  from a land-surface model, and is applied across a whole region. The comparison is made cell by
+  cell: a model trained only on land
   that receives no water beyond rainfall predicts how drought-stricken each watered cell would be on
   rainfall alone. It gives the share of drought months that irrigation hides from satellite
   monitoring, country by country, flags where the counterfactual extrapolates, and shows that this
@@ -419,6 +425,9 @@ turns these signals into forecasts one to six months ahead.
   recognize anthropogenic drought. *Nature*, 524, 409–411.
 * Benjamini, Y., Hochberg, Y. (1995). Controlling the false discovery rate: a practical and powerful
   approach to multiple testing. *Journal of the Royal Statistical Society B*, 57(1), 289–300.
+* Chen, H., Huang, Y., Liu, Y., Gao, M., Fei, L., Shi, H. (2026). Evaluating divergence between modeled
+  flash-drought signals from irrigation-free land-surface estimates and satellite vegetation observations
+  in an intensively irrigated humid basin. SSRN preprint 7115966.
 * Cook, B. I., Anchukaitis, K. J., Touchan, R., Meko, D. M., Cook, E. R. (2016). Spatiotemporal
   drought variability in the Mediterranean over the last 900 years. *Journal of Geophysical
   Research: Atmospheres*, 121, 2060–2074.
@@ -443,6 +452,9 @@ turns these signals into forecasts one to six months ahead.
   assessment of interpolation techniques. *Journal of Geodesy*, 98, 107.
 * Muñoz-Sabater, J., Dutra, E., Agustí-Panareda, A., et al. (2021). ERA5-Land: a state-of-the-art
   global reanalysis dataset for land applications. *Earth System Science Data*, 13, 4349–4383.
+* Rahman, K. U., Abbas, S., Mao, D. et al. (2026). Unmasking human-subsidized resilience through
+  hydrological drivers of water use efficiency during compound droughts across the North China Plain.
+  *Journal of Hydrology: Regional Studies*, 103394.
 * Rodell, M., Famiglietti, J. S., Wiese, D. N., Reager, J. T., Beaudoing, H. K., Landerer, F. W.,
   Lo, M.-H. (2018). Emerging trends in global freshwater availability. *Nature*, 557, 651–659.
 * Thomas, A. C., Reager, J. T., Famiglietti, J. S., Rodell, M. (2014). A GRACE-based water storage
