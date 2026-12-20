@@ -19,33 +19,36 @@ Country totals use each cell's area and land fraction. The export is documented 
 
 ## Notes on the hidden-drought cells
 
-**What the test does and does not show.** The null hypothesis is that a cell stays green in dry
-months as often as vegetated land in the region does. A cell rejects it whenever its vegetation is
-decoupled from the season's water balance. Irrigation is one reason; others are rainfall so ample
-that a dry spell never runs it short, natural vegetation fed by springs or shallow groundwater, and
-noise. So the significant cells are grouped into areas (cells touching at a side or corner), and
-each area is checked against the water it uses beyond rainfall (median WaPOR evapotranspiration
-minus CHIRPS rainfall, 2018–2024; `outputs/tables/hidden_drought_areas.csv`). The 378 cells form 101
-areas. In 32 areas (178 cells) the land uses more than 100 mm a year beyond its rain, as irrigated
-land or wetland does; in 23 (32 cells) between 0 and 100 mm, typical of irrigated fields that fill
-only part of a 25 km cell, as in the Kerman pistachio belt; in 46 (168 cells) no more than falls on
-it. In hyper-arid cells, such as the Nile valley, a "dry month" is a statement about very little
-rain, and the test there only confirms that the vegetation does not depend on it.
+**What the test does and does not show.** Each cell is compared with itself: the odds of being
+green (detrended VCI ≥ 0.5) in its dry months (SPEI-6 ≤ −1) against the odds in its other months.
+Across vegetated land the odds ratio is about 0.23: vegetation browns sharply in drought. A cell
+passes when its log odds ratio is significantly above that regional median (one-sided, variance
+inflated by (1 + r1)/(1 − r1) for the persistence of the green indicator, Benjamini–Hochberg at a
+10% false-discovery rate; `hidden_drought.decoupling`). A cell that is green more often in every
+kind of month raises both odds, so general greenness cancels out and only the response to drought is
+tested. A cell passes whenever its vegetation is decoupled from the season's water balance.
+Irrigation is one reason; others are rainfall so ample that a dry spell never runs it short, natural
+vegetation fed by springs or shallow groundwater, and noise. So the cells that pass are grouped into
+areas (cells touching at a side or corner), and each area is checked against the water it uses
+beyond rainfall (median WaPOR evapotranspiration minus CHIRPS rainfall, 2018–2024;
+`outputs/tables/hidden_drought_areas.csv`). The 82 cells form 33 areas. In 18 areas (51 cells) the
+land uses more than 100 mm a year beyond its rain, as irrigated land or wetland does; in 6 (10 cells)
+between 0 and 100 mm; in 9 (21 cells) no more than falls on it. In hyper-arid cells, such as the
+Nile valley, a "dry month" is a statement about very little rain, and the test there only confirms
+that the vegetation does not depend on it.
 
-378 cells pass the significance test (binomial test against the regional rate, with the number of
-dry months reduced for autocorrelation and a 10% false-discovery rate; Benjamini and Hochberg,
-1995). 91 are in Egypt: 39 in the
-Delta and 52 along the valley from Aswan to Fayoum. 150 are in Iran: the Caspian lowlands of
-Gilan, Mazandaran and Golestan (61), the Tehran–Qazvin plain (25), the Kerman–Rafsanjan pistachio
-belt and Jiroft (about 20), the irrigated Zagros valleys west of Isfahan, the Marvdasht plain of
-Fars and Khuzestan. Saudi Arabia has 16 (Qassim, Ha'il, Tabuk and the Al-Ahsa oasis), Syria 14
-(the Hauran plain, the Damascus Ghouta and the Euphrates valley), Iraq 14 (Anbar and Baghdad, and
-Basra with the southern marshes), Libya 11, Jordan 3, Palestine 2 and the Maghreb 6. The Libyan
-cells cover the Jabal al-Akhdar, an upland of maquis and springs fed by groundwater rather than
-irrigation. Sudan has 66: about 15 in the Gezira and Rahad schemes between the Blue and White
-Nile, 14 along the Nile north of Khartoum, and about two dozen on the Darfur–Kordofan border that
-cannot be explained by irrigation; noisy NDVI at the edge of the vegetation mask is the likelier
-cause there.
+**A placebo, and why the first test was replaced.** Shifting each cell's water balance by five,
+eight or eleven years breaks any link between its dry months and its vegetation. The test then
+passes no cell at all. The first version of the analysis tested each cell against the regional rate
+of green dry months instead (binomial test, autocorrelation-adjusted, same false-discovery rate). It
+passed 378 cells, but under the same shifts it still passed 345, 262 and 82: it also picked out
+cells that are simply green more often, in any month, so its false-discovery rate did not hold. It
+was replaced by the test above.
+
+82 cells pass: 34 in Egypt, along the valley from Aswan to the Fayoum and in the Delta; 31 in Iran,
+in the Caspian lowlands of Gilan and Mazandaran, in Golestan and a few in the south-east; 10 in
+Sudan, in the Gezira and along the Nile north of Khartoum; 3 in Saudi Arabia, around Tabuk, Ha'il
+and Al-Kharj; 3 in Syria, mostly in the Hauran; and 1 in Jordan.
 
 An earlier run without MODIS cloud and snow screening flagged much more of the high Iranian
 plateau and the Alborz. That signal came from snow-affected winter images and disappeared once
@@ -203,18 +206,18 @@ temperature (Hargreaves reference ET), both at their native 0.25°. Over vegetat
 SPEI-12 agrees with the main version at ρ = 0.67, and the direction of the 2001–2024 trend agrees
 in 78% of cells. Over the whole region agreement is 0.65. Where they part, the reason is rainfall
 itself: in hyper-arid cells, CHIRPS and ERA5-Land disagree about rare rain events (ρ = 0.61 for
-12-month rainfall). Desert SPEI values should be read with that in mind. The hidden-drought
-ranking changes little with ERA5-Land (ρ = 0.80; 13 of the top 30 cells kept, a stricter test at
-0.25°, where the top 30 are a small share of the 378 significant cells).
+12-month rainfall). Desert SPEI values should be read with that in mind. The ranking of
+cells by their share of green dry months changes little with ERA5-Land (ρ = 0.80; 13 of the top 30
+cells kept).
 
-**An independent irrigation map (GFSAD1000, 2010).** This check does not support the
-hidden-drought map. The green-through-drought share does not correlate with the share of
-cropland the map marks as irrigated (ρ = 0.04). The water used beyond rainfall does, weakly
-(ρ = 0.13; median irrigated share 13% in the top third of cells against 2% in the bottom third).
-The map is a single year at 1 km, and it is known to miss centre-pivot fields in the
-desert and small groundwater-irrigated plots, which is where the strongest signals are. So for now
-the hidden-drought cells are supported by place names, by yields and, for about half of them, by
-water use beyond rainfall, not by this map. WaPOR covers 2018–2024 only, so an area irrigated in
+**An independent irrigation map (GFSAD1000, 2010).** Across all vegetated cells, neither the share
+of green dry months nor the response to drought correlates with the share of cropland the map marks
+as irrigated (ρ = 0.03 and −0.01). The cells that pass the test, however, stand out on it: a median
+15% of each is irrigated, against 0.3% for the other vegetated cells. The water used beyond
+rainfall correlates with it weakly (ρ = 0.13; median irrigated share 13% in the top third of cells
+against 2% in the bottom third). The map is a single year at 1 km, and it is known to miss
+centre-pivot fields in the desert and small groundwater-irrigated plots. The cells that pass are
+supported by this map, by place names and, for 51 of the 82, by water use well beyond rainfall. WaPOR covers 2018–2024 only, so an area irrigated in
 the early 2000s and abandoned since would be classed by its recent water use. An
 irrigation map that tracks change through time (for example from Landsat) would be the proper
 test.

@@ -92,7 +92,8 @@ def hidden_areas(summary: pd.DataFrame) -> pd.DataFrame:
             stack += [(i + di, j + dj) for di in (-1, 0, 1) for dj in (-1, 0, 1) if di or dj]
     sig["area"] = sig.cell_id.map(label)
     agg = dict(cells=("cell_id", "size"), country=("country", lambda c: c.mode().iloc[0]),
-               lon=("lon", "mean"), lat=("lat", "mean"), green_share=("green_share", "median"))
+               lon=("lon", "mean"), lat=("lat", "mean"), green_share=("green_share", "median"),
+               drought_response=("drought_response", "median"))
     if "et_beyond_rain_mm" in sig:
         agg["et_beyond_rain_mm"] = ("et_beyond_rain_mm", "median")
     out = sig.groupby("area").agg(**agg).sort_values("cells", ascending=False)
@@ -184,8 +185,11 @@ def main():
     if wapor.exists():
         summary = summary.join(et_beyond_rain(pd.read_parquet(wapor), grid), on="cell_id")
     summary.loc[~summary.vegetated, ["veg_drought_share"]] = np.nan
-    sig = hd.significance(df, green.dropna(subset=["green_share"]))
-    summary = summary.join(sig[["dry_months_effective", "p_value", "significant"]], on="cell_id")
+    sig = hd.decoupling(df, veg_ids)
+    sig["drought_response"] = sig.green_share_dry - sig.green_share_other
+    summary = summary.join(sig[["green_share_other", "drought_response", "log_odds_ratio", "p_value", "significant"]],
+                           on="cell_id")
+    summary["significant"] = summary.significant.fillna(False).astype(bool)
     summary.round(4).to_csv(TAB / "cell_summary.csv", index=False)
     hidden_areas(summary)
     gpath = DATA / "mena_grace_2002_2024.parquet"
@@ -195,13 +199,12 @@ def main():
     comp.groupby("country").mean(numeric_only=True).drop(columns=["lon", "lat"]).round(3).to_csv(TAB / "data_completeness_by_country.csv")
 
     veg = summary[summary.vegetated]
-    map_figure("hidden_drought_map", veg, "green_share", "YlGnBu", plt.Normalize(0, 0.8),
-               "Where vegetation stays green through meteorological drought, 2001–2024",
-               "share of dry months in which vegetation stayed green",
-               "Dry month: SPEI-6 ≤ −1. Green: detrended VCI ≥ 0.5. Dots: significantly above the regional rate (binomial test, autocorrelation-adjusted, false-discovery rate 10%). Data: MODIS, CHIRPS, TerraClimate.",
+    map_figure("hidden_drought_map", veg, "drought_response", "YlGnBu", plt.Normalize(-0.6, 0.05),
+               "Where vegetation barely reacts to meteorological drought, 2001–2024",
+               "change in the share of green months, dry months against the cell's other months",
+               "Dry month: SPEI-6 ≤ −1. Green: detrended VCI ≥ 0.5. Dots: vegetation reacts to drought significantly less than vegetated land in general (odds ratio against the cell's own other months, persistence-adjusted, false-discovery rate 10%). Data: MODIS, CHIRPS, TerraClimate.",
                backdrop, dots=veg[veg.significant == True],
-               labels=["nile_delta", "fayoum", "khuzestan", "kerman", "qassim", "tabuk", "jordan", "zagros", "caspian",
-                       "akhdar", "gezira"])
+               labels=["nile_delta", "fayoum", "tabuk", "hauran", "caspian", "golestan", "gezira"])
     kcat = plt.matplotlib.colors.ListedColormap(["#f2c14e", "#7fb685", "#2f7f9d", "#22325c"])
     map_figure("response_time_map", veg.assign(kc=veg.k_best.map({1: 0, 3: 1, 6: 2, 12: 3})), "kc", kcat,
                plt.Normalize(-0.5, 3.5), "How long vegetation remembers a dry spell",

@@ -41,6 +41,8 @@ PLACES = {
     "caspian": (54.0, 36.5, "Caspian lowlands", (-1.0, 3.2)),
     "mesopotamia": (44.0, 33.0, "Mesopotamia", (-7.5, 4.6)),
     "gezira": (33.0, 14.2, "Gezira", (3.0, 1.8)),
+    "golestan": (55.3, 37.1, "Golestan", (2.6, -2.8)),
+    "hauran": (36.4, 32.7, "Hauran", (-5.5, 2.6)),
 }
 
 

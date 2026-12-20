@@ -68,3 +68,44 @@ def significance(df: pd.DataFrame, shares: pd.DataFrame, spei_col="spei_6", dry=
     t["significant"] = ok & (t.p_value <= cut)
     t.attrs["regional_dry_month_green_rate"] = base
     return t
+
+
+def decoupling(df: pd.DataFrame, cell_ids, spei_col="spei_6", dry=-1.0, green=0.5, vci_col="vci_dt",
+               fdr=0.10, min_dry_months=12) -> pd.DataFrame:
+    """Does a cell's vegetation react to drought less than vegetated land in general?
+
+    Each cell is compared with itself: the odds of being green in dry months (SPEI <= dry) against the
+    odds in its other months. A cell that is green more often in every kind of month has both odds
+    raised, so its general greenness cancels out; only the response to drought remains. The regional
+    reference is the median of these odds ratios across the cells tested. One-sided test that a cell's
+    log odds ratio exceeds the reference, with its variance inflated for month-to-month persistence
+    ((1 + r1) / (1 - r1), r1 the lag-1 autocorrelation of the green indicator), then Benjamini-Hochberg
+    across cells at the given false-discovery rate. Counts get 0.5 added (Haldane) so that cells green
+    in every dry month keep a finite ratio.
+    """
+    from scipy.stats import norm
+
+    d = df[df.cell_id.isin(cell_ids) & df[spei_col].notna() & df[vci_col].notna()].sort_values(["cell_id", "date"])
+    rows = []
+    for cid, g in d.groupby("cell_id"):
+        dm = (g[spei_col] <= dry).to_numpy(); gr = (g[vci_col] >= green).to_numpy().astype(float)
+        if dm.sum() < min_dry_months or (~dm).sum() < min_dry_months:
+            continue
+        a, b = gr[dm].sum() + .5, (1 - gr[dm]).sum() + .5
+        c, e = gr[~dm].sum() + .5, (1 - gr[~dm]).sum() + .5
+        r1 = np.corrcoef(gr[:-1], gr[1:])[0, 1] if gr.std() > 0 else 0.0
+        r1 = 0.0 if np.isnan(r1) else min(max(r1, 0.0), 0.95)
+        var = (1 / a + 1 / b + 1 / c + 1 / e) * (1 + r1) / (1 - r1)
+        rows.append((cid, int(dm.sum()), round(float(gr[dm].mean()), 4), round(float(gr[~dm].mean()), 4),
+                     float(np.log(a * e / (b * c))), float(np.sqrt(var))))
+    t = pd.DataFrame(rows, columns=["cell_id", "dry_months", "green_share_dry", "green_share_other",
+                                    "log_odds_ratio", "se"]).set_index("cell_id")
+    ref = float(t.log_odds_ratio.median())
+    t["p_value"] = norm.sf((t.log_odds_ratio - ref) / t.se)
+    p_sorted = t.p_value.sort_values(); m = len(p_sorted)
+    passed = p_sorted.values <= fdr * np.arange(1, m + 1) / m
+    cut = p_sorted.values[passed].max() if passed.any() else -1
+    t["significant"] = t.p_value <= cut
+    t.attrs["regional_odds_ratio"] = float(np.exp(ref))
+    return t
+

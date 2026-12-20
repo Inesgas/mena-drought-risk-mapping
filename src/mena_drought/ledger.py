@@ -80,7 +80,8 @@ def ledger(storage: pd.DataFrame, events: pd.DataFrame, trend: pd.DataFrame | No
         years_to_low = (low_t - (e.start - pd.DateOffset(months=2))).days / 365.25
         expected_loss = -slope.get(e.country, 0.0) * years_to_low
         beyond = drawdown - expected_loss
-        rec = (after.mean() - during.min()) / drawdown if len(after) >= 2 and drawdown > 0 else np.nan
+        # regained from the same three-month low the drawdown is measured to
+        rec = (after.mean() - smooth.min()) / drawdown if len(after) >= 2 and drawdown > 0 else np.nan
         used_before = fl.reindex(before.index)
         rows.append({"country": e.country, "start": e.start.date(), "end": e.end.date(), "months": e.months,
                      "months_before": len(before), "months_searched": len(smooth),

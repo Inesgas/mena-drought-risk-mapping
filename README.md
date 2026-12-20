@@ -29,13 +29,12 @@ drought cost, and can these answers be trusted?**
 
 ## Five things the satellites show
 
-**1. About a hundred places stay green when they should be dry, and only a third of them are
-irrigated.** Across the region, 378 cells, grouped in 101 areas, stay green through drought far more
-often than chance allows. In 32 of those areas the land evaporates far more water than falls on it:
-the Nile valley and Delta, the Gezira scheme in Sudan, the southern marshes of Iraq, Golestan,
-Khuzestan and the Kerman pistachio belt in Iran, and the farms of Tabuk and Al-Ahsa in Saudi Arabia.
-Most of the rest are not farms at all. The Caspian lowlands and the Zagros get enough rain to ride
-out a dry spell, and the Jabal al-Akhdar in Libya lives on springs.
+**1. In 33 places, vegetation barely notices drought, and most of them are irrigated.** Across the
+region, 82 cells, grouped in 33 areas, are almost as green in dry months as in their other months,
+where vegetated land in general browns sharply. In 18 of those areas the land evaporates far more
+water than falls on it: the Nile valley, the Fayoum and the Delta, the Gezira scheme and the Nile
+north of Khartoum in Sudan, Golestan in Iran, and farms around Tabuk in Saudi Arabia. Nine are not
+farms at all: the Caspian lowlands get enough rain to ride out a dry spell.
 
 **2. Every major drought leaves a water debt, and some debts are never repaid.** Iran lost 45 km³ of
 water stored on land (soils, aquifers and reservoirs together) in the 2021–23 drought. Morocco lost 22 km³ in the drought of 2019–2024, about as much as
@@ -46,8 +45,8 @@ year has fallen significantly over 83% of Morocco's vegetated land and 93% of Al
 (63% and 81% once the test allows for checking thousands of cells at once).
 Every year from 2021 to 2024 was a drought year in Morocco, Algeria and Tunisia.
 
-**4. Irrigation is not one thing.** Farming fed by large dams, on the Nile and the Karun, rides out
-local drought. Mesopotamia uses almost as much water beyond its own rainfall, yet its vegetation
+**4. Irrigation is not one thing.** Farming fed by large dams, as on the Nile, rides out local
+drought. Mesopotamia uses almost as much water beyond its own rainfall, yet its vegetation
 collapses whenever the Tigris and Euphrates run low. Its protection is decided upstream.
 
 **5. Vegetation remembers the past year, not the past month.** Across 89% of vegetated land, plant
@@ -91,35 +90,40 @@ differs here.
   22% here.
 * **A test that separates irrigation from natural moisture (a combination of known tools).**
   Greenness in dry months and evaporation above rainfall are both standard signs of irrigation.
-  Combined with a significance test that allows for runs of dry months and for testing four
-  thousand cells at once, they show that 46 of the 101 green-through-drought areas are humid
-  uplands or springs, not irrigation.
+  Combined with a test that compares each place with itself, allows for runs of dry months and for
+  testing four thousand cells at once, and passes a placebo in which it finds nothing, they show
+  that 9 of the 33 areas where vegetation ignores drought are humid land, not irrigation.
 
 ## How the hidden drought was found
 
 A month is *dry* when the climatic water balance, rainfall minus the
 atmosphere's demand for water, falls well below normal (SPEI-6 ≤ −1; Vicente-Serrano et al.,
 2010). Vegetation is *green* when it sits in the upper half of its own historical range (VCI ≥ 0.5;
-Kogan, 1995). On rain-fed land the two rarely meet: when it is dry, plants brown. A place that stays
-green through dry month after dry month is getting water from somewhere other than the season's
-rain. That might be a river, an aquifer or a spring, or simply rain so plentiful that a dry spell
-never runs it short.
+Kogan, 1995). On rain-fed land the two rarely meet: when it is dry, plants brown. A place whose
+vegetation stays as green in dry months as in other months is getting water from somewhere other
+than the season's rain. That might be a river, an aquifer or a spring, or simply rain so plentiful
+that a dry spell never runs it short.
 
-For each of the 4,189 vegetated cells, I counted how often that happens and compared it with the
-rate for vegetated land across the region. Dry months come in runs, so a cell with twelve dry months
-has seen fewer independent dry spells than twelve; the test shrinks its sample to allow for that.
-And when four thousand cells are tested at once, some will pass by luck, so the threshold is set to
-keep the share of false discoveries below 10% (Benjamini and Hochberg, 1995). 378 cells pass.
+Each of the 4,189 vegetated cells is compared with itself: the odds of being green in its dry
+months against the odds in its other months. Across vegetated land these odds fall to about a
+quarter in a dry month. A cell that is green more often in every kind of month has both odds raised,
+so general greenness cancels out and only the response to drought remains. Dry months come in runs,
+so the test allows for that persistence; and when four thousand cells are tested at once, some will
+pass by luck, so the threshold keeps the share of false discoveries below 10% (Benjamini and
+Hochberg, 1995). 82 cells pass. To check the test, each cell's water balance was shifted by five,
+eight and eleven years, which breaks any link with its vegetation: no cell passes. An earlier
+version compared each cell with the regional rate instead, and flagged 378 cells; it still flagged
+up to 345 when the link was broken, because it also picked out cells that are simply greener than
+average, so it was replaced.
 
 Neighbouring cells share their weather and often their water, so the honest unit is the area they
-form: 101 areas, 17 of them with four cells or more. To tell irrigation from the rest, each area was
+form: 33 areas, 6 of them with four cells or more. To tell irrigation from the rest, each area was
 checked against FAO's WaPOR estimate of how much water it evaporates, minus the rain it receives.
-In 32 areas, holding 178 cells, the land uses more than 100 mm a year beyond its rain, the
-signature of irrigation or wetland. In 46 areas, holding 168 cells, it uses no more than falls on
-it. The largest of these is the Caspian lowland, wet enough to stay green through a dry spell; others
-are the Zagros uplands, the forests and springs of the Jabal al-Akhdar, and about two dozen Sudanese
-cells on the Darfur–Kordofan border that are most likely noise in the vegetation record. The test
-finds places where vegetation has come loose from the rain. The water budget says which of them are
+In 18 areas, holding 51 cells, the land uses more than 100 mm a year beyond its rain, the
+signature of irrigation or wetland: above all the Nile valley and Delta, Gezira and Golestan. In 9
+areas, holding 21 cells, it uses no more than falls on it: the Caspian lowlands of Gilan and Mazandaran,
+wet enough to ride out a dry spell, and a few single cells. The test finds
+places where vegetation has come loose from the rain. The water budget says which of them are
 irrigated.
 
 ## The water bill
@@ -133,10 +137,10 @@ subtracted the decline that was already under way, so that what remains is the d
 | Drought | Water lost from storage, beyond the long-term decline | Back two years later |
 |---|---|---|
 | Iraq, 2008 | 16 ± 2 km³ | none |
-| Syria, 2008–09 | 6 ± 2 km³ | 57% |
-| Syria, 2014 | 8 ± 1 km³ | 15% |
-| Libya, 2021–22 | 7 ± 3 km³ | all |
-| Syria, 2021–22 | 12 ± 1 km³ | 32% |
+| Syria, 2008–09 | 6 ± 2 km³ | 54% |
+| Syria, 2014 | 8 ± 1 km³ | 5% |
+| Libya, 2021–22 | 7 ± 3 km³ | 93% |
+| Syria, 2021–22 | 12 ± 1 km³ | 22% |
 | Iraq, 2021–22 | 15 ± 2 km³ | too recent to tell |
 | Iran, 2021–23 | 45 ± 4 km³ | too recent to tell |
 | Morocco, 2019–24 | 22 ± 2 km³ | in drought to the end of the record |
@@ -156,7 +160,7 @@ drought. Saudi Arabia's decline, driven by irrigation from fossil aquifers, is a
 freshwater trends measured anywhere (Rodell et al., 2018). Part of Iran's figure is probably the
 Caspian Sea, whose falling level the satellites cannot fully separate from the land beside it;
 south of 35.5°N, out of its reach, Iran still loses 11 km³ a year. Second, recovery is the
-exception. Libya refilled completely after 2022, but Iraq after 2008 and Syria after 2014 and
+exception. Libya refilled almost completely after 2022, but Iraq after 2008 and Syria after 2014 and
 2021–22 did not. In those countries, each drought lowered the reserve the next one would draw on.
 
 ### Groundwater, reservoirs or soil?
@@ -200,7 +204,7 @@ FAO's WaPOR data show where land evaporates more water than falls on it as rain:
 vegetated cells, and 721 of them by more than 100 mm a year. The Nile Delta uses a typical 840 mm a
 year more than it receives; the Mesopotamian Marshes, open water under a desert sun, up to 1,900 mm.
 Laid over the hidden-drought map, this reveals two very different kinds of irrigated farming. The
-Nile and the Karun are fed by large dams that buffer them from local drought. Mesopotamia is just
+Nile is fed by large dams that buffer it from local drought. Mesopotamia is just
 as thirsty but has no such buffer: when the rivers coming from upstream shrink, its vegetation
 collapses, as it did in 2008 and again in 2021–22.
 
@@ -226,7 +230,8 @@ During meteorological drought, here measured over twelve months (SPEI-12 ≤ −
 buffers longer than the six-month window used for the map above, watered land within the training climate is in
 drought 62% of the time; on rainfall alone it would be 66%. Irrigation hides 4.2 percentage points
 of drought months (90% interval 1.9–6.6, resampling whole 2° tiles), or 6.4 points (4.2–8.7) when
-the hyper-arid cells are included. On rain-fed land the same calculation gives zero, as it must, and
+the hyper-arid cells are included. On rain-fed land, scored by models that never saw it, the same calculation gives zero, as a sound
+model should, and
 cells with a little irrigation fall in between (1.3 points).
 
 The protection is uneven. It is clear in Saudi Arabia (14 points), Syria (13), Iran (8) and Yemen
@@ -336,7 +341,7 @@ failed rain it works: it removes about 4 percentage points of drought months acr
 and 13 to 14 in Syria and Saudi Arabia, where it draws on dams, wells and fossil groundwater. Where
 it depends on reservoirs filled by the same rain, as in Morocco and Algeria, it gives no measurable
 protection. And when it draws on water that does not come back, it moves today's drought onto the next one. Iraq's 2008 loss never returned, and Syria recovered
-only 15% of what it lost in 2014. A measure that protects this season while lowering the reserve
+only 5% of what it lost in 2014. A measure that protects this season while lowering the reserve
 for the next is what the adaptation literature calls maladaptation, and national adaptation plans
 should treat drought-time pumping as a risk to be managed, not only as a buffer.
 
