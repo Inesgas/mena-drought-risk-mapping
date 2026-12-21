@@ -4,7 +4,8 @@
  "description": "Where vegetation stays green through drought and why, how much drought irrigation hides from satellite monitoring, and how much stored water each drought since 2002 has cost, from MODIS, CHIRPS, TerraClimate, ERA5-Land, WaPOR and GRACE/GRACE-FO on a 0.25° grid.",
  "creators": [
   {
-   "name": "Gasmi, Ines"
+   "name": "Gasmi, Ines",
+   "orcid": "0000-0003-4095-4071"
   }
  ],
  "keywords": [
